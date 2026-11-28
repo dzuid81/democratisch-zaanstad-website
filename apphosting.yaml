@@ -1,0 +1,117 @@
+# Firebase App Hosting configuratie — Democratisch Zaanstad
+# Regio (europe-west4 / Nederland) kies je bij het aanmaken van de backend in de Firebase Console.
+# Deze configuratie is direct klaar voor de cosmetische test op de tijdelijke Firebase-URL (*.hosted.app),
+# zonder dat je nu al e-mail- of ClubCollect-geheimen in Secret Manager hoeft aan te maken.
+
+runConfig:
+  cpu: 1
+  memoryMiB: 1024
+  minInstances: 0
+  maxInstances: 10
+  concurrency: 80
+
+env:
+  # Sanity CMS (publiek project ID & dataset — al geverifieerd)
+  - variable: NEXT_PUBLIC_SANITY_PROJECT_ID
+    value: vfzrhwus
+    availability:
+      - BUILD
+      - RUNTIME
+  - variable: NEXT_PUBLIC_SANITY_DATASET
+    value: production
+    availability:
+      - BUILD
+      - RUNTIME
+  - variable: NEXT_PUBLIC_SANITY_API_VERSION
+    value: "2025-01-01"
+    availability:
+      - BUILD
+      - RUNTIME
+
+  # Productie-optimalisatie & beveiliging voor Google Cloud Run / CDN
+  - variable: NEXT_OUTPUT_STANDALONE
+    value: "true"
+    availability:
+      - BUILD
+  - variable: ENABLE_CDN_CACHE
+    value: "true"
+    availability:
+      - BUILD
+      - RUNTIME
+  - variable: ENABLE_FRAME_GUARD
+    value: "true"
+    availability:
+      - BUILD
+      - RUNTIME
+
+  # Tijdelijke zoekmachine-blokkade voor de cosmetische test op de Firebase-URL.
+  # Zet op "false" zodra de website live gaat op jullie definitieve domeinnaam!
+  - variable: DISALLOW_INDEXING
+    value: "true"
+    availability:
+      - BUILD
+      - RUNTIME
+
+  # ==========================================================================
+  # LATERE KOPPELINGEN (uitgecommentarieerd zodat de eerste test-deploy direct slaagt)
+  # Haal de # weg zodra je klaar bent voor het echte domein, e-mail, webhook of ClubCollect.
+  # Maak voor elk "secret:"-item eerst het gelijknamige geheim aan in Firebase / Cloud Secret Manager.
+  # ==========================================================================
+
+  # 1. Definitieve domeinnaam (voor sitemap.xml, robots.txt en social previews)
+  # - variable: NEXT_PUBLIC_SITE_URL
+  #   value: https://democratischzaanstad.nl
+  #   availability:
+  #     - BUILD
+  #     - RUNTIME
+
+  # 2. E-mailverzending (kies óf Resend óf SMTP)
+  # - variable: CONTACT_TO_EMAIL
+  #   value: info@democratischzaanstad.nl
+  #   availability:
+  #     - RUNTIME
+  # - variable: MAIL_FROM
+  #   value: "Website Democratisch Zaanstad <info@democratischzaanstad.nl>"
+  #   availability:
+  #     - RUNTIME
+  # - variable: RESEND_API_KEY
+  #   secret: RESEND_API_KEY
+  #   availability:
+  #     - RUNTIME
+  # --- Of bij gebruik van SMTP: ---
+  # - variable: SMTP_HOST
+  #   value: smtp.voorbeeld.nl
+  #   availability:
+  #     - RUNTIME
+  # - variable: SMTP_PORT
+  #   value: "587"
+  #   availability:
+  #     - RUNTIME
+  # - variable: SMTP_SECURE
+  #   value: "false"
+  #   availability:
+  #     - RUNTIME
+  # - variable: SMTP_USER
+  #   secret: SMTP_USER
+  #   availability:
+  #     - RUNTIME
+  # - variable: SMTP_PASS
+  #   secret: SMTP_PASS
+  #   availability:
+  #     - RUNTIME
+
+  # 3. Directe publicatie vanuit Sanity Studio via webhook (/api/revalidate)
+  # - variable: SANITY_REVALIDATE_SECRET
+  #   secret: SANITY_REVALIDATE_SECRET
+  #   availability:
+  #     - RUNTIME
+
+  # 4. ClubCollect API v2 voor /word-lid (zodra ontvangen van ClubCollect)
+  # - variable: CLUBCOLLECT_API_KEY
+  #   secret: CLUBCOLLECT_API_KEY
+  #   availability:
+  #     - RUNTIME
+  # - variable: CLUBCOLLECT_IMPORT_ID
+  #   secret: CLUBCOLLECT_IMPORT_ID
+  #   availability:
+  #     - RUNTIME
