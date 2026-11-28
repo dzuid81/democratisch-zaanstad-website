@@ -1,0 +1,213 @@
+import React from "react";
+import type { Metadata } from "next";
+import Image from "next/image";
+import { Check, ChevronRight, Download, ExternalLink } from "lucide-react";
+import { StandpuntenClient } from "@/components/StandpuntenClient";
+import { mockNieuwsWaarden } from "@/data/mockData";
+import {
+  getKernStandpunten,
+  getSiteInstellingen,
+  getStandpunten,
+} from "@/sanity/lib/fetch";
+
+export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = {
+  title: "Standpunten & Verkiezingsprogramma",
+  description:
+    "Lees het verkiezingsprogramma en alle lokale standpunten van Democratisch Zaanstad — per thema en per plaats.",
+};
+
+interface StandpuntenPageProps {
+  searchParams: Promise<{ thema?: string; wijk?: string }>;
+}
+
+export default async function StandpuntenPage({
+  searchParams,
+}: StandpuntenPageProps) {
+  const [{ thema, wijk }, settings, standpunten, kernen] = await Promise.all([
+    searchParams,
+    getSiteInstellingen(),
+    getStandpunten(),
+    getKernStandpunten(),
+  ]);
+
+  return (
+    <div className="pt-[82px] sm:pt-[104px]">
+      {/* 1. Bovenste sectie: Links Verkiezingsprogramma + PDF-knop, Rechts asymmetrische 2x2 fotocollage */}
+      <section
+        id="verkiezingsprogramma"
+        aria-labelledby="verkiezingsprogramma-kop"
+        className="bg-white py-14 sm:py-20"
+      >
+        <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-14">
+            {/* Linkerkolom */}
+            <div className="lg:col-span-6">
+              <h1
+                id="verkiezingsprogramma-kop"
+                className="text-4xl leading-tight font-normal tracking-tight text-[#1A2420] sm:text-5xl"
+              >
+                Verkiezingsprogramma
+                <br />
+                <span className="font-semibold text-[#174734]">2026 – 2030</span>
+              </h1>
+              <p className="mt-5 text-[15.5px] leading-relaxed text-[#2C3531]">
+                De afgelopen jaren hebben we als Democratisch Zaanstad gewerkt aan een
+                gemeente waar mensen zich thuis voelen, veilig kunnen wonen en écht gehoord
+                worden. Een Zaanstad dat dicht bij haar inwoners staat — van Westzaan en
+                Krommenie tot Wormerveer en Zaandam.
+              </p>
+              <p className="mt-4 text-[15.5px] leading-relaxed text-[#2C3531]">
+                We gaan verder met nuchtere standpunten die herkenbaar zijn voor onze
+                partij: gewoon gezond verstand, nieuwe energie, concrete ideeën en dezelfde
+                betrokkenheid bij onze wijken en dorpen.
+              </p>
+
+              <div className="mt-8 flex flex-wrap items-center gap-3.5">
+                <a
+                  href={settings.verkiezingsprogrammaPdfUrl}
+                  download="verkiezingsprogramma-democratisch-zaanstad.pdf"
+                  className="inline-flex items-center gap-2.5 rounded-xl bg-[#174734] px-6 py-3.5 text-sm font-bold text-white shadow-sm transition hover:bg-[#FE5000] hover:shadow-md sm:text-base"
+                >
+                  <Download className="h-5 w-5 shrink-0" aria-hidden="true" />
+                  <span>Download</span>
+                </a>
+                <a
+                  href={settings.verkiezingsprogrammaPdfUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2.5 rounded-xl border-2 border-[#174734] bg-white px-6 py-3 text-sm font-bold text-[#174734] shadow-xs transition hover:border-[#FE5000] hover:bg-[#FE5000] hover:text-white hover:shadow-md sm:text-base"
+                >
+                  <ExternalLink className="h-5 w-5 shrink-0" aria-hidden="true" />
+                  <span>Open in nieuw venster</span>
+                </a>
+              </div>
+            </div>
+
+            {/* Rechterkolom: asymmetrische 2x2 fotocollage zoals op het voorbeeld */}
+            <div className="grid grid-cols-2 gap-3.5 sm:gap-4 lg:col-span-6">
+              <div className="flex flex-col gap-3.5 sm:gap-4">
+                <div className="relative h-[155px] overflow-hidden rounded-xl bg-[#F6F3EE] shadow-sm sm:h-[175px]">
+                  <Image
+                    src="/images/zaanstad-wonen.jpg"
+                    alt="Betaalbare en groene woonwijk in Zaanstad"
+                    fill
+                    sizes="(max-width: 1024px) 50vw, 280px"
+                    className="object-cover"
+                  />
+                </div>
+                <div className="relative h-[240px] overflow-hidden rounded-xl bg-[#F6F3EE] shadow-sm sm:h-[275px]">
+                  <Image
+                    src="/images/zaanstad-groen.jpg"
+                    alt="Groen polderlandschap en fietspaden in de Zaanstreek"
+                    fill
+                    sizes="(max-width: 1024px) 50vw, 280px"
+                    className="object-cover"
+                  />
+                </div>
+              </div>
+
+              <div className="flex flex-col gap-3.5 sm:gap-4">
+                <div className="relative h-[240px] overflow-hidden rounded-xl bg-[#F6F3EE] shadow-sm sm:h-[275px]">
+                  <Image
+                    src="/images/zaandam-centrum.jpg"
+                    alt="Centrum van Zaandam met karakteristieke groene houtbouw"
+                    fill
+                    sizes="(max-width: 1024px) 50vw, 280px"
+                    className="object-cover"
+                  />
+                </div>
+                <div className="relative h-[155px] overflow-hidden rounded-xl bg-[#F6F3EE] shadow-sm sm:h-[175px]">
+                  <Image
+                    src="/images/zaanstad-buurt.jpg"
+                    alt="Levendige lokale markt met inwoners van Zaanstad"
+                    fill
+                    sizes="(max-width: 1024px) 50vw, 280px"
+                    className="object-cover"
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 2 & 3. Onze standpunten (tabs) + Standpunten per kern — direct gerenderd zonder Suspense */}
+      <StandpuntenClient
+        standpunten={standpunten}
+        wijken={kernen}
+        initialThema={thema}
+        initialWijk={wijk}
+      />
+
+      {/* 4. Sectie "Wij staan gewoon voor:" op licht warm beige (#F6F3EE) direct boven de footer */}
+      <section
+        aria-labelledby="wij-staan-voor-kop"
+        className="bg-[#F6F3EE] py-16 sm:py-22"
+      >
+        <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-10">
+            {/* Linkerkolom: titel, 2 kolommen met oranje vinkjes, groene knop */}
+            <div className="lg:col-span-7">
+              <h2
+                id="wij-staan-voor-kop"
+                className="text-3xl font-normal tracking-tight text-[#1A2420] sm:text-4xl"
+              >
+                Wij staan gewoon voor:
+              </h2>
+
+              <ul className="mt-7 grid grid-cols-1 gap-x-6 gap-y-3.5 sm:grid-cols-2">
+                {mockNieuwsWaarden.map((punt) => (
+                  <li key={punt} className="flex items-start gap-2.5">
+                    <span
+                      className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#FE5000] text-white shadow-xs"
+                      aria-hidden="true"
+                    >
+                      <Check className="h-3 w-3 stroke-[3]" />
+                    </span>
+                    <span className="text-[15px] leading-snug text-[#1A2420]">
+                      {punt}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+
+              <div className="mt-8">
+                <a
+                  href="#onze-standpunten"
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-[#174734] px-6 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-[#0F3325] hover:shadow-md"
+                >
+                  <span>Bekijk onze standpunten</span>
+                  <ChevronRight className="h-4 w-4 text-white" aria-hidden="true" />
+                </a>
+              </div>
+            </div>
+
+            {/* Rechterkolom: 2 overlappende foto's (grote luchtfoto rechtsboven + teamfoto linksonder) */}
+            <div className="relative mx-auto w-full max-w-md pt-2 pb-4 lg:col-span-5 lg:max-w-none">
+              <div className="relative ml-auto aspect-[16/10] w-[82%] overflow-hidden rounded-xl bg-white shadow-lg">
+                <Image
+                  src="/images/zaanstad-luchtfoto.jpg"
+                  alt="Luchtfoto van Zaanstad en de rivier de Zaan"
+                  fill
+                  sizes="(max-width: 1024px) 80vw, 400px"
+                  className="object-cover"
+                />
+              </div>
+              <div className="relative z-10 -mt-20 aspect-[4/3] w-[54%] overflow-hidden rounded-xl bg-white shadow-xl ring-2 ring-white/80">
+                <Image
+                  src="/images/groepsfoto.jpg"
+                  alt="Betrokken team van Democratisch Zaanstad"
+                  fill
+                  sizes="(max-width: 1024px) 55vw, 260px"
+                  className="object-cover object-center"
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  );
+}
