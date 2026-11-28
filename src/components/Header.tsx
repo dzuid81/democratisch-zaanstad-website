@@ -305,7 +305,7 @@ export function Header({ nieuws, standpunten, leden }: HeaderProps) {
                     href={item.href}
                     onClick={() => setOpenMenuPath(null)}
                     aria-current={isActive ? "page" : undefined}
-                    className={`block rounded-xl px-4 py-3 text-base font-semibold transition-colors ${
+                    className={`block rounded-xl px-4 py-3 text-center text-base font-semibold transition-colors ${
                       isActive
                         ? "bg-[#174734]/8 text-[#174734]"
                         : "text-black hover:bg-[#174734]/5 hover:text-[#174734]"

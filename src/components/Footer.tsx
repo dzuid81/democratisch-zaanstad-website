@@ -25,9 +25,13 @@ export function Footer({ settings }: FooterProps) {
       <div className="mx-auto max-w-7xl px-4 pt-16 pb-10 sm:px-6 lg:px-8">
         {/* Bovenste merkregel + social media iconen */}
         <div className="flex flex-col justify-between gap-6 border-b border-white/15 pb-8 sm:flex-row sm:items-center">
-          <p className="font-display text-2xl tracking-tight sm:text-3xl">
-            <span className="font-extrabold text-white">{settings.partijnaam}</span>{" "}
-            <span className="font-extralight text-white/80">{settings.slogan}</span>
+          <p className="font-display text-2xl leading-snug tracking-tight sm:text-3xl">
+            <span className="block font-extrabold text-white sm:inline">
+              {settings.partijnaam}
+            </span>{" "}
+            <span className="block font-extralight text-white/80 sm:inline">
+              {settings.slogan}
+            </span>
           </p>
 
           <div className="flex items-center gap-2.5" aria-label="Volg Democratisch Zaanstad op sociale media">
