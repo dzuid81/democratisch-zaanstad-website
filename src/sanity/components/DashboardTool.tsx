@@ -93,9 +93,30 @@ const DASHBOARD_STYLES = `
     transform: translateY(-1px);
   }
 
-  .dz-dash-row:focus-visible {
+  .dz-dash-row:focus-visible,
+  .dz-dash-btn-primary:focus-visible,
+  .dz-dash-btn-outline:focus-visible {
     outline: 3px solid #FE5000;
     outline-offset: 2px;
+  }
+
+  .dz-dash-btn-primary {
+    transition: background-color 150ms ease, box-shadow 150ms ease;
+  }
+
+  .dz-dash-btn-primary:hover {
+    background-color: #FE5000 !important;
+    box-shadow: 0 6px 16px rgba(254, 80, 0, 0.24) !important;
+  }
+
+  .dz-dash-btn-outline {
+    transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+  }
+
+  .dz-dash-btn-outline:hover {
+    background-color: #FE5000 !important;
+    border-color: #FE5000 !important;
+    color: #FFFFFF !important;
   }
 `;
 
@@ -233,11 +254,11 @@ export function DashboardTool() {
       <style dangerouslySetInnerHTML={{ __html: DASHBOARD_STYLES }} />
 
       <div style={{ maxWidth: "1180px", margin: "0 auto" }}>
-        {/* Welkomstbanner in DZ Groen — bepaalt de volledige breedte (1180px) */}
+        {/* Welkomstbanner op rustig wit vlak — bepaalt de volledige breedte (1180px) */}
         <div
           style={{
-            backgroundColor: "#174734",
-            color: "#FFFFFF",
+            backgroundColor: "#FFFFFF",
+            color: "#1A2420",
             borderRadius: "24px",
             padding: "28px 32px",
             display: "flex",
@@ -245,53 +266,66 @@ export function DashboardTool() {
             alignItems: "center",
             justifyContent: "space-between",
             gap: "24px",
-            boxShadow: "0 14px 36px rgba(23, 71, 52, 0.16)",
+            border: "1px solid rgba(23, 71, 52, 0.12)",
+            boxShadow: "0 8px 28px rgba(23, 71, 52, 0.06)",
           }}
         >
           <div
             style={{
               display: "flex",
               alignItems: "center",
-              gap: "20px",
+              gap: "22px",
               flexWrap: "wrap",
             }}
           >
-            <div
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/images/logo-dz-official.png"
+              alt="Democratisch Zaanstad"
               style={{
-                backgroundColor: "#FFFFFF",
-                borderRadius: "16px",
-                padding: "10px 14px",
-                boxShadow: "0 6px 18px rgba(0, 0, 0, 0.12)",
+                height: "64px",
+                width: "auto",
+                display: "block",
                 flexShrink: 0,
+                filter: "drop-shadow(0 4px 10px rgba(23, 71, 52, 0.12))",
               }}
-            >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="/images/logo-dz-official.png"
-                alt="Democratisch Zaanstad"
-                style={{ height: "54px", width: "auto", display: "block" }}
-              />
-            </div>
+            />
             <div>
               <div
                 style={{
-                  fontSize: "12px",
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: "6px",
+                  fontSize: "11px",
                   fontWeight: 700,
                   textTransform: "uppercase",
                   letterSpacing: "0.08em",
-                  color: "#FE5000",
+                  color: "#174734",
+                  backgroundColor: "rgba(23, 71, 52, 0.08)",
+                  padding: "4px 10px",
+                  borderRadius: "999px",
                 }}
               >
-                Gewoon Gezond Verstand
+                <span
+                  aria-hidden="true"
+                  style={{
+                    width: "6px",
+                    height: "6px",
+                    borderRadius: "999px",
+                    backgroundColor: "#FE5000",
+                    display: "inline-block",
+                  }}
+                />
+                <span>Gewoon Gezond Verstand</span>
               </div>
               <h1
                 style={{
-                  margin: "4px 0 6px",
+                  margin: "8px 0 6px",
                   fontSize: "28px",
                   fontWeight: 800,
                   lineHeight: 1.15,
                   letterSpacing: "-0.02em",
-                  color: "#FFFFFF",
+                  color: "#174734",
                   fontFamily:
                     "var(--font-google-sans-flex), var(--font-google-sans), sans-serif",
                 }}
@@ -302,7 +336,7 @@ export function DashboardTool() {
                 style={{
                   margin: 0,
                   fontSize: "15px",
-                  color: "rgba(255,255,255,0.88)",
+                  color: "#55615C",
                   maxWidth: "560px",
                   lineHeight: 1.5,
                 }}
@@ -318,11 +352,12 @@ export function DashboardTool() {
             <button
               type="button"
               onClick={() => openNewDoc("nieuwsbericht")}
+              className="dz-dash-btn-primary"
               style={{
                 display: "inline-flex",
                 alignItems: "center",
                 gap: "8px",
-                backgroundColor: "#FE5000",
+                backgroundColor: "#174734",
                 color: "#FFFFFF",
                 border: "none",
                 borderRadius: "12px",
@@ -330,7 +365,7 @@ export function DashboardTool() {
                 fontWeight: 700,
                 fontSize: "14px",
                 cursor: "pointer",
-                boxShadow: "0 4px 12px rgba(0,0,0,0.16)",
+                boxShadow: "0 4px 12px rgba(23, 71, 52, 0.16)",
               }}
             >
               <Plus size={16} aria-hidden="true" />
@@ -341,15 +376,16 @@ export function DashboardTool() {
               href="/"
               target="_blank"
               rel="noopener noreferrer"
+              className="dz-dash-btn-outline"
               style={{
                 display: "inline-flex",
                 alignItems: "center",
                 gap: "8px",
-                backgroundColor: "rgba(255,255,255,0.12)",
-                color: "#FFFFFF",
-                border: "1px solid rgba(255,255,255,0.3)",
+                backgroundColor: "#FFFFFF",
+                color: "#174734",
+                border: "2px solid #174734",
                 borderRadius: "12px",
-                padding: "12px 16px",
+                padding: "10px 16px",
                 fontWeight: 700,
                 fontSize: "14px",
                 textDecoration: "none",
