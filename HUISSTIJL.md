@@ -141,7 +141,7 @@ Omdat `Google Sans` / `Google Sans Flex` niet in alle Google Workspace-editors s
 - **Uitsnede & headroom:** **15–20% headroom** boven het hoofd, uitgelijnd aan de onderzijde (`object-cover object-bottom`) op het zand-verloop `#EDE8E0 → #DFD8CC`, zodat functielabels bovenin het portret het gezicht nooit bedekken.
 
 ### 5.2 Hero-banners, nieuws- & sfeerfoto's
-- **Brede hero-banners:** Streefspec **2400 × 900 tot 2400 × 1000 px** (of **1920 × 1080 px** / **2048 × 1218 px**), **JPG of WebP onder 600 KB**. *(Huidige hero: `public/images/hero-zaanstad.webp` op `2048×1218 px`, `238 KB`, met `hero-zaanstad.jpg` op `339 KB` voor Open Graph / social previews.)*
+- **Brede hero-banners:** Streefspec **2400 × 900 tot 2400 × 1000 px** (of **1920 × 1080 px** bij 16:9), **JPG of WebP onder 600 KB**. *(Opmerking: huidige `public/images/hero-zaanstad.jpg` is `1024×411 px`; bij vervanging direct aanleveren op het streef-breedformaat.)*
 - **Nieuws-, wijk- en sfeerfoto's (web):** Meest gangbare webstandaard — **16:10** of **16:9**, minimaal `1200 px` breed, **WebP of JPG ≤ 400 KB** (max. `600 KB` voor grote banners).
 - **AI-gegenereerde beelden:** **Toegestaan** voor algemene sfeerbeelden en illustraties (zoals symbolische wijk- of themabeelden). Gebruik AI **nooit** om echte personen, raadsleden of misleidende nieuwsgebeurtenissen te vervalsen.
 - **Beeldhygiëne:** Verwijder ongebruikte of verouderde afbeeldingen uit `public/images/` om de repository en builds schoon te houden. Zorg bij eigen wijkfoto's met herkenbare inwoners voor toestemming (AVG/portretrecht).
