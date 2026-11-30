@@ -22,14 +22,14 @@ export function Hero({ settings }: HeroProps) {
 
       {/* Zaanstad-panoramafoto uitgelijnd op de menubalk (max-w-7xl) met strak afgeronde hoeken */}
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="relative h-[290px] w-full overflow-hidden rounded-2xl bg-[#F6F3EE] shadow-[0_16px_40px_rgba(23,71,52,0.12)] sm:h-[410px] sm:rounded-3xl lg:h-[500px]">
+        <div className="relative h-[290px] w-full overflow-hidden rounded-2xl bg-[#F6F3EE] shadow-[0_16px_40px_rgba(23,71,52,0.12)] sm:h-[420px] sm:rounded-3xl md:h-[490px] lg:h-[560px] xl:h-[620px]">
           <Image
-            src="/images/hero-zaanstad.jpg"
-            alt="Uitzicht over de Zaan met karakteristieke groene Zaanse woningen in Zaanstad"
+            src="/images/hero-zaanstad.webp"
+            alt="Zaanse molens langs de Zaan onder een heldere blauwe lucht in Zaanstad"
             fill
             priority
             sizes="(max-width: 1280px) 100vw, 1216px"
-            className="object-cover object-center"
+            className="object-cover object-[72%_18%] sm:object-[50%_15%]"
           />
           <div
             className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-black/18 to-transparent"
