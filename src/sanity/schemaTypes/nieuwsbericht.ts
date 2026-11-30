@@ -4,11 +4,16 @@ export const nieuwsberichtType = defineType({
   name: "nieuwsbericht",
   title: "Nieuwsbericht",
   type: "document",
+  groups: [
+    { name: "inhoud", title: "Artikel & Tekst", default: true },
+    { name: "media", title: "Foto & Publicatiegegevens" },
+  ],
   fields: [
     defineField({
       name: "titel",
       title: "Titel",
       type: "string",
+      group: "inhoud",
       description: "Een heldere, pakkende kop voor het nieuwsbericht.",
       validation: (rule) => rule.required().min(5).max(140),
     }),
@@ -16,6 +21,7 @@ export const nieuwsberichtType = defineType({
       name: "slug",
       title: "URL-adres (slug)",
       type: "slug",
+      group: "media",
       description: "Klik op 'Generate' om automatisch een nette URL aan te maken.",
       options: {
         source: "titel",
@@ -27,6 +33,7 @@ export const nieuwsberichtType = defineType({
       name: "datum",
       title: "Publicatiedatum",
       type: "date",
+      group: "media",
       initialValue: () => new Date().toISOString().split("T")[0],
       validation: (rule) => rule.required(),
     }),
@@ -34,6 +41,7 @@ export const nieuwsberichtType = defineType({
       name: "categorie",
       title: "Categorie-tag",
       type: "string",
+      group: "media",
       options: {
         list: [
           { title: "Wonen", value: "Wonen" },
@@ -53,6 +61,8 @@ export const nieuwsberichtType = defineType({
       name: "afbeelding",
       title: "Uitgelichte afbeelding",
       type: "image",
+      group: "media",
+      description: "Aanbevolen volgens huisstijl: 16:10 of 16:9, WebP of JPG onder 400 KB.",
       options: { hotspot: true },
       fields: [
         defineField({
@@ -68,6 +78,7 @@ export const nieuwsberichtType = defineType({
       title: "Korte samenvatting",
       type: "text",
       rows: 3,
+      group: "inhoud",
       description: "Wordt getoond op de overzichtspagina en in zoekresultaten.",
       validation: (rule) => rule.required().max(260),
     }),
@@ -75,6 +86,7 @@ export const nieuwsberichtType = defineType({
       name: "inhoud",
       title: "Volledige inhoud",
       type: "array",
+      group: "inhoud",
       description:
         "Gebruik tussenkopjes (H2/H3), opsommingen, citaten, links en eventueel extra foto's in het artikel.",
       of: [
@@ -137,6 +149,7 @@ export const nieuwsberichtType = defineType({
       name: "auteur",
       title: "Auteur (optioneel)",
       type: "string",
+      group: "media",
       initialValue: "Fractie Democratisch Zaanstad",
     }),
   ],

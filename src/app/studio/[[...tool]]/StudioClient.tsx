@@ -4,6 +4,7 @@ import { NextStudio } from "next-sanity/studio";
 import Link from "next/link";
 import config from "../../../../sanity.config";
 import { isSanityConfigured } from "@/sanity/env";
+import { STUDIO_FONT_CSS } from "@/sanity/theme";
 
 const SCHEMAS = [
   {
@@ -106,5 +107,10 @@ export default function StudioClient() {
     );
   }
 
-  return <NextStudio config={config} />;
+  return (
+    <>
+      <style dangerouslySetInnerHTML={{ __html: STUDIO_FONT_CSS }} />
+      <NextStudio config={config} />
+    </>
+  );
 }
