@@ -18,12 +18,12 @@ interface PageProps {
 const portableTextComponents: PortableTextComponents = {
   block: {
     h2: ({ children }) => (
-      <h2 className="mt-8 mb-3 text-2xl font-extrabold tracking-tight text-[#174734] sm:text-3xl">
+      <h2 className="mt-8 mb-3 text-xl leading-snug font-bold tracking-tight text-[#174734] sm:text-2xl">
         {children}
       </h2>
     ),
     h3: ({ children }) => (
-      <h3 className="mt-6 mb-2 text-xl font-bold text-[#174734] sm:text-2xl">
+      <h3 className="mt-6 mb-2 text-lg leading-snug font-bold text-[#174734] sm:text-xl">
         {children}
       </h3>
     ),
@@ -170,11 +170,11 @@ export default async function NieuwsDetailPage({ params }: PageProps) {
           )}
         </div>
 
-        <h1 className="mt-4 text-3xl leading-tight font-extrabold tracking-tight text-[#174734] sm:text-4xl lg:text-[42px]">
+        <h1 className="mt-4 text-[26px] leading-[1.2] font-bold tracking-tight text-[#174734] sm:text-3xl lg:text-[34px]">
           {article.titel}
         </h1>
 
-        <p className="mt-4 text-lg leading-relaxed font-medium text-[#55615C]">
+        <p className="mt-4 text-[17px] leading-relaxed font-medium text-[#55615C] sm:text-lg">
           {article.samenvatting}
         </p>
 
@@ -191,7 +191,7 @@ export default async function NieuwsDetailPage({ params }: PageProps) {
         </div>
 
         {/* Rijke tekstinhoud */}
-        <div className="mt-10 space-y-5 text-base leading-relaxed text-[#1A2420] sm:text-lg sm:leading-8">
+        <div className="mt-10 space-y-5 text-base leading-relaxed text-[#1A2420] sm:text-[17px] sm:leading-[1.75]">
           {article.portableInhoud && article.portableInhoud.length > 0 ? (
             <PortableText
               value={article.portableInhoud as Parameters<typeof PortableText>[0]["value"]}
