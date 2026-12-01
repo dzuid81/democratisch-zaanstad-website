@@ -13,6 +13,40 @@ interface NieuwsGridClientProps {
 
 const ITEMS_PER_PAGE = 8;
 
+type PaginationItem = number | "ellipsis-left" | "ellipsis-right";
+
+function getPaginationItems(currentPage: number, totalPages: number): PaginationItem[] {
+  if (totalPages <= 7) {
+    return Array.from({ length: totalPages }, (_, i) => i + 1);
+  }
+
+  if (currentPage <= 3) {
+    return [1, 2, 3, 4, "ellipsis-right", totalPages];
+  }
+
+  if (currentPage === 4) {
+    return [1, 2, 3, 4, 5, "ellipsis-right", totalPages];
+  }
+
+  if (currentPage >= totalPages - 2) {
+    return [1, "ellipsis-left", totalPages - 3, totalPages - 2, totalPages - 1, totalPages];
+  }
+
+  if (currentPage === totalPages - 3) {
+    return [1, "ellipsis-left", totalPages - 4, totalPages - 3, totalPages - 2, totalPages - 1, totalPages];
+  }
+
+  return [
+    1,
+    "ellipsis-left",
+    currentPage - 1,
+    currentPage,
+    currentPage + 1,
+    "ellipsis-right",
+    totalPages,
+  ];
+}
+
 export function NieuwsGridClient({ items }: NieuwsGridClientProps) {
   const [selectedCategory, setSelectedCategory] = useState<string>("Alle");
   const [currentPage, setCurrentPage] = useState<number>(1);
@@ -35,13 +69,20 @@ export function NieuwsGridClient({ items }: NieuwsGridClientProps) {
     return filteredItems.slice(start, start + ITEMS_PER_PAGE);
   }, [filteredItems, safePage]);
 
+  const paginationItems = useMemo(
+    () => getPaginationItems(safePage, totalPages),
+    [safePage, totalPages]
+  );
+
   const handleCategoryChange = (cat: string) => {
     setSelectedCategory(cat);
     setCurrentPage(1);
   };
 
   const goToPage = (page: number) => {
-    setCurrentPage(page);
+    const clamped = Math.max(1, Math.min(totalPages, page));
+    if (clamped === safePage) return;
+    setCurrentPage(clamped);
     if (typeof window !== "undefined") {
       window.scrollTo({ top: 180, behavior: "smooth" });
     }
@@ -134,52 +175,95 @@ export function NieuwsGridClient({ items }: NieuwsGridClientProps) {
         ))}
       </div>
 
-      {/* Werkende DZ Groen paginering (Vorige · 1, 2, 3 · Volgende) */}
+      {/* Compacte DZ Groen paginering (mobiel: Vorige · Pagina X van Y · Volgende | desktop: met puntjes) */}
       {totalPages > 1 && (
-        <nav
-          aria-label="Paginering nieuwsberichten"
-          className="mt-12 flex flex-wrap items-center justify-center gap-2"
-        >
-          {safePage > 1 && (
+        <nav aria-label="Paginering nieuwsberichten" className="mt-12">
+          {/* Mobiele variant (< 640 px) */}
+          <div className="flex items-center justify-between gap-3 sm:hidden">
             <button
               type="button"
               onClick={() => goToPage(safePage - 1)}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#174734] px-4 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-[#0F3325] hover:shadow-md"
+              disabled={safePage <= 1}
+              aria-label="Vorige pagina"
+              className="inline-flex min-h-[44px] items-center gap-1 rounded-xl bg-[#174734] px-3.5 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-[#0F3325] disabled:cursor-not-allowed disabled:opacity-40"
             >
               <ChevronLeft className="h-4 w-4 text-[#FE5000]" aria-hidden="true" />
               <span>Vorige</span>
             </button>
-          )}
 
-          {Array.from({ length: totalPages }, (_, i) => i + 1).map((pageNum) => {
-            const isCurrent = pageNum === safePage;
-            return (
-              <button
-                key={pageNum}
-                type="button"
-                onClick={() => goToPage(pageNum)}
-                aria-current={isCurrent ? "page" : undefined}
-                className={`flex h-10 min-w-10 items-center justify-center rounded-xl px-3 text-sm font-bold transition ${
-                  isCurrent
-                    ? "bg-[#174734] text-white shadow-sm"
-                    : "border border-black/10 bg-white text-[#1A2420] hover:border-[#174734] hover:text-[#174734]"
-                }`}
-              >
-                {pageNum}
-              </button>
-            );
-          })}
+            <span className="text-sm font-medium text-[#55615C] tabular-nums">
+              Pagina <strong className="font-bold text-[#174734]">{safePage}</strong> van{" "}
+              <strong className="font-bold text-[#1A2420]">{totalPages}</strong>
+            </span>
 
-          {safePage < totalPages && (
             <button
               type="button"
               onClick={() => goToPage(safePage + 1)}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#174734] px-4 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-[#0F3325] hover:shadow-md"
+              disabled={safePage >= totalPages}
+              aria-label="Volgende pagina"
+              className="inline-flex min-h-[44px] items-center gap-1 rounded-xl bg-[#174734] px-3.5 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-[#0F3325] disabled:cursor-not-allowed disabled:opacity-40"
             >
               <span>Volgende</span>
               <ChevronRight className="h-4 w-4 text-[#FE5000]" aria-hidden="true" />
             </button>
-          )}
+          </div>
+
+          {/* Tablet- en desktopvariant (>= 640 px) */}
+          <div className="hidden items-center justify-center gap-2 sm:flex">
+            <button
+              type="button"
+              onClick={() => goToPage(safePage - 1)}
+              disabled={safePage <= 1}
+              aria-label="Vorige pagina"
+              className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-[#174734] px-4 text-sm font-bold text-white shadow-sm transition hover:bg-[#0F3325] hover:shadow-md disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-[#174734] disabled:hover:shadow-sm"
+            >
+              <ChevronLeft className="h-4 w-4 text-[#FE5000]" aria-hidden="true" />
+              <span>Vorige</span>
+            </button>
+
+            {paginationItems.map((entry) => {
+              if (entry === "ellipsis-left" || entry === "ellipsis-right") {
+                return (
+                  <span
+                    key={entry}
+                    aria-hidden="true"
+                    className="flex h-10 min-w-8 items-center justify-center px-1 text-sm font-bold text-[#55615C] select-none"
+                  >
+                    &hellip;
+                  </span>
+                );
+              }
+
+              const isCurrent = entry === safePage;
+              return (
+                <button
+                  key={entry}
+                  type="button"
+                  onClick={() => goToPage(entry)}
+                  aria-current={isCurrent ? "page" : undefined}
+                  aria-label={`Pagina ${entry}`}
+                  className={`flex h-10 min-w-10 items-center justify-center rounded-xl px-3 text-sm font-bold tabular-nums transition ${
+                    isCurrent
+                      ? "bg-[#174734] text-white shadow-sm"
+                      : "border border-[#E4DED5] bg-white text-[#1A2420] hover:border-[#174734] hover:bg-[#FAF8F5] hover:text-[#174734]"
+                  }`}
+                >
+                  {entry}
+                </button>
+              );
+            })}
+
+            <button
+              type="button"
+              onClick={() => goToPage(safePage + 1)}
+              disabled={safePage >= totalPages}
+              aria-label="Volgende pagina"
+              className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-[#174734] px-4 text-sm font-bold text-white shadow-sm transition hover:bg-[#0F3325] hover:shadow-md disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-[#174734] disabled:hover:shadow-sm"
+            >
+              <span>Volgende</span>
+              <ChevronRight className="h-4 w-4 text-[#FE5000]" aria-hidden="true" />
+            </button>
+          </div>
         </nav>
       )}
     </div>
