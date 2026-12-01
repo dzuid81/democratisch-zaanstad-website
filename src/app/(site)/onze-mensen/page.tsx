@@ -18,6 +18,7 @@ const FRACTIE_ROLLEN = new Set([
   "Fractievoorzitter",
   "Raadslid",
   "Duoraadslid",
+  "Fractiemedewerker",
   "Steunfractielid",
   "Wethouderskandidaat",
 ]);
@@ -26,16 +27,22 @@ function MemberCard({
   lid,
   surface = "white",
   prioritizeRole,
+  deprioritizeRole,
 }: {
   lid: Lid;
   surface?: "white" | "beige";
   prioritizeRole?: string;
+  deprioritizeRole?: string;
 }) {
   const orderedLabels = prioritizeRole
     ? [...lid.functielabels].sort((a, b) =>
         a === prioritizeRole ? -1 : b === prioritizeRole ? 1 : 0
       )
-    : lid.functielabels;
+    : deprioritizeRole
+      ? [...lid.functielabels].sort((a, b) =>
+          a === deprioritizeRole ? 1 : b === deprioritizeRole ? -1 : 0
+        )
+      : lid.functielabels;
 
   return (
     <article
@@ -103,19 +110,13 @@ function MemberCard({
 export default async function OnzeMensenPage() {
   const leden = await getLeden();
 
-  const fractieLeden = leden
-    .filter((lid) => lid.functielabels.some((role) => FRACTIE_ROLLEN.has(role)))
-    .slice(0, 4);
+  const fractieLeden = leden.filter((lid) =>
+    lid.functielabels.some((role) => FRACTIE_ROLLEN.has(role))
+  );
 
   const bestuurLeden = leden
     .filter((lid) => lid.functielabels.includes("Bestuur"))
-    .sort((a, b) => {
-      const aIsFractie = a.functielabels.some((role) => FRACTIE_ROLLEN.has(role));
-      const bIsFractie = b.functielabels.some((role) => FRACTIE_ROLLEN.has(role));
-      if (aIsFractie !== bIsFractie) return aIsFractie ? 1 : -1;
-      return a.volgorde - b.volgorde;
-    })
-    .slice(0, 3);
+    .sort((a, b) => a.volgorde - b.volgorde);
 
   return (
     <div className="pt-[82px] sm:pt-[104px]">
@@ -155,7 +156,7 @@ export default async function OnzeMensenPage() {
         </div>
       </section>
 
-      {/* Sectie 1: Onze Fractie (4 personen) */}
+      {/* Sectie 1: Onze Fractie */}
       <section
         aria-labelledby="onze-fractie-kop"
         className="border-y border-black/5 bg-[#F6F3EE] py-14 sm:py-18"
@@ -176,15 +177,20 @@ export default async function OnzeMensenPage() {
               te gaan en met direct betrokkenen te praten.
             </p>
             <p>
-              Onze vier fractieleden brengen ieder hun eigen praktijkervaring en
-              portefeuilles mee. Klik op een van de raadsleden hieronder om hun persoonlijke
-              verhaal, aandachtsgebieden en contactgegevens te bekijken.
+              Onze fractieleden brengen ieder hun eigen praktijkervaring en portefeuilles
+              mee. Klik op een van de fractieleden hieronder om hun persoonlijke verhaal,
+              aandachtsgebieden en contactgegevens te bekijken.
             </p>
           </div>
 
-          <div className="mt-12 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-12 flex flex-wrap justify-center gap-6">
             {fractieLeden.map((lid) => (
-              <MemberCard key={lid._id} lid={lid} surface="white" />
+              <div
+                key={lid._id}
+                className="flex w-full sm:w-[calc((100%-1.5rem)/2)] lg:w-[calc((100%-4.5rem)/4)]"
+              >
+                <MemberCard lid={lid} surface="white" deprioritizeRole="Bestuur" />
+              </div>
             ))}
           </div>
         </div>
