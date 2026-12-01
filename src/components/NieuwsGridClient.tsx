@@ -11,7 +11,7 @@ interface NieuwsGridClientProps {
   items: Nieuwsbericht[];
 }
 
-const ITEMS_PER_PAGE = 4;
+const ITEMS_PER_PAGE = 8;
 
 export function NieuwsGridClient({ items }: NieuwsGridClientProps) {
   const [selectedCategory, setSelectedCategory] = useState<string>("Alle");
@@ -134,7 +134,7 @@ export function NieuwsGridClient({ items }: NieuwsGridClientProps) {
         ))}
       </div>
 
-      {/* Werkende oranje paginering (1, 2, 3 ... Volgende) */}
+      {/* Werkende DZ Groen paginering (Vorige · 1, 2, 3 · Volgende) */}
       {totalPages > 1 && (
         <nav
           aria-label="Paginering nieuwsberichten"
@@ -144,9 +144,9 @@ export function NieuwsGridClient({ items }: NieuwsGridClientProps) {
             <button
               type="button"
               onClick={() => goToPage(safePage - 1)}
-              className="inline-flex items-center gap-1 rounded-xl border border-[#FE5000]/30 bg-white px-4 py-2.5 text-sm font-bold text-[#FE5000] transition hover:bg-[#FE5000] hover:text-white"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#174734] px-4 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-[#0F3325] hover:shadow-md"
             >
-              <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+              <ChevronLeft className="h-4 w-4 text-[#FE5000]" aria-hidden="true" />
               <span>Vorige</span>
             </button>
           )}
@@ -161,8 +161,8 @@ export function NieuwsGridClient({ items }: NieuwsGridClientProps) {
                 aria-current={isCurrent ? "page" : undefined}
                 className={`flex h-10 min-w-10 items-center justify-center rounded-xl px-3 text-sm font-bold transition ${
                   isCurrent
-                    ? "bg-[#FE5000] text-white shadow-sm"
-                    : "border border-black/10 bg-white text-[#1A2420] hover:border-[#FE5000] hover:text-[#FE5000]"
+                    ? "bg-[#174734] text-white shadow-sm"
+                    : "border border-black/10 bg-white text-[#1A2420] hover:border-[#174734] hover:text-[#174734]"
                 }`}
               >
                 {pageNum}
@@ -174,10 +174,10 @@ export function NieuwsGridClient({ items }: NieuwsGridClientProps) {
             <button
               type="button"
               onClick={() => goToPage(safePage + 1)}
-              className="inline-flex items-center gap-1 rounded-xl bg-[#FE5000] px-4 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-[#D94400]"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#174734] px-4 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-[#0F3325] hover:shadow-md"
             >
               <span>Volgende</span>
-              <ChevronRight className="h-4 w-4" aria-hidden="true" />
+              <ChevronRight className="h-4 w-4 text-[#FE5000]" aria-hidden="true" />
             </button>
           )}
         </nav>
