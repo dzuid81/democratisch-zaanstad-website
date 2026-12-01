@@ -676,6 +676,24 @@ export const mockLeden: Lid[] = [
     ],
     volgorde: 7,
   },
+  {
+    _id: "lid-ayla-kreekel",
+    naam: "Ayla Kreekel",
+    slug: "ayla-kreekel",
+    portretfoto: "/images/a-kreekel.webp",
+    functielabels: ["Fractiemedewerker"],
+    portefeuille: "Onderwijs, Jeugd & Jeugdzorg",
+    email: "a.kreekel@democratischzaanstad.nl",
+    woonplaats: "Krommenie",
+    quote:
+      "Een gemeente waar jongeren kansen krijgen en waar besluiten worden genomen met gewoon gezond verstand.",
+    biografie: [
+      "Ayla Kreekel, 35 jaar, docent Nederlands en woonachtig in Krommenie. In mijn werk sta ik dagelijks in contact met jongeren en zie ik van dichtbij wat er speelt binnen het onderwijs en in het leven van jonge mensen.",
+      "Vanuit die betrokkenheid zet ik mij in bij Democratisch Zaanstad. Als docent heb ik een sterke affiniteit met jeugdgerelateerde onderwerpen en jeugdzorg in het bijzonder. Democratisch Zaanstad staat voor een eerlijke, transparante en betrokken lokale politiek waarin de belangen van inwoners centraal staan.",
+      "Met diezelfde waarden wil ik bijdragen aan een gemeente waar jongeren kansen krijgen, waar er oog is voor wat er speelt in gezinnen en waar besluiten worden genomen met verantwoordelijkheid en gewoon gezond verstand.",
+    ],
+    volgorde: 8,
+  },
 ];
 
 export const mockFaqItems: FaqItem[] = [
