@@ -20,14 +20,18 @@ export const NIEUWS_QUERY = `*[_type == "nieuwsbericht"] | order(datum desc) {
   "afbeelding": afbeelding.asset->url,
   "afbeeldingAlt": coalesce(afbeelding.alt, titel),
   samenvatting,
-  "portableInhoud": inhoud[]{
-    ...,
-    _type == "image" => {
-      ...,
-      "url": asset->url
-    }
-  },
   auteur
+}`;
+
+export const NIEUWS_SEARCH_INDEX_QUERY = `*[_type == "nieuwsbericht"] | order(datum desc) {
+  _id,
+  titel,
+  "slug": slug.current,
+  datum,
+  categorie,
+  samenvatting,
+  auteur,
+  "tekst": pt::text(inhoud)
 }`;
 
 export const NIEUWS_BY_SLUG_QUERY = `*[_type == "nieuwsbericht" && slug.current == $slug][0] {
