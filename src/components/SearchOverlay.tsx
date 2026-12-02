@@ -1,9 +1,10 @@
 "use client";
 
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, FileText, Newspaper, Search, Users, X } from "lucide-react";
+import { ArrowRight, FileText, Loader2, Newspaper, Search, Users, X } from "lucide-react";
 import type { Lid, Nieuwsbericht, Standpunt } from "@/types/content";
+import type { SiteSearchResult } from "@/sanity/lib/fetch";
 import { formatDutchDate } from "@/lib/format";
 
 interface SearchOverlayProps {
@@ -15,17 +16,18 @@ interface SearchOverlayProps {
 }
 
 /**
- * Uitklapbare zoekbalk direct onder de vaste menubalk (geen portal of opacity-animatie),
- * zodat de zoekbalk altijd direct zichtbaar onder het vergrootglas tevoorschijn komt.
+ * Uitklapbare zoekbalk direct onder de vaste menubalk.
+ * Toont bij een leeg veld direct suggesties en doorzoekt bij invoer realtime
+ * via /api/zoeken alle 369+ nieuwsberichten (inclusief volledige tekst), standpunten en teamleden.
  */
 export function SearchOverlay({
   open,
   onClose,
   nieuws,
   standpunten,
-  leden,
 }: SearchOverlayProps) {
   const [query, setQuery] = useState("");
+  const [remoteResult, setRemoteResult] = useState<SiteSearchResult | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -46,51 +48,90 @@ export function SearchOverlay({
     };
   }, [open, onClose]);
 
-  const trimmed = query.trim().toLowerCase();
+  const trimmed = query.trim();
 
-  const results = useMemo(() => {
-    if (!trimmed) {
-      return {
-        standpunten: standpunten.slice(0, 4),
-        nieuws: nieuws.slice(0, 3),
-        leden: [] as Lid[],
-      };
-    }
+  useEffect(() => {
+    if (!open || !trimmed) return;
 
-    const matchedStandpunten = standpunten.filter(
-      (s) =>
-        s.thema.toLowerCase().includes(trimmed) ||
-        s.korteSamenvatting.toLowerCase().includes(trimmed) ||
-        s.uitgebreideTekst.some((p) => p.toLowerCase().includes(trimmed)) ||
-        s.kernpunten.some((k) => k.toLowerCase().includes(trimmed))
-    );
+    const controller = new AbortController();
 
-    const matchedNieuws = nieuws.filter(
-      (n) =>
-        n.titel.toLowerCase().includes(trimmed) ||
-        n.categorie.toLowerCase().includes(trimmed) ||
-        n.samenvatting.toLowerCase().includes(trimmed) ||
-        n.inhoud.some((p) => p.toLowerCase().includes(trimmed))
-    );
+    const timer = window.setTimeout(async () => {
+      try {
+        const res = await fetch(
+          `/api/zoeken?q=${encodeURIComponent(trimmed)}`,
+          { signal: controller.signal }
+        );
+        if (!res.ok) throw new Error("Zoekverzoek mislukt");
+        const data = (await res.json()) as SiteSearchResult;
+        if (!controller.signal.aborted) {
+          setRemoteResult(data);
+        }
+      } catch (err) {
+        if ((err as Error).name !== "AbortError" && !controller.signal.aborted) {
+          setRemoteResult({
+            query: trimmed,
+            standpunten: [],
+            nieuws: [],
+            leden: [],
+            totals: { standpunten: 0, nieuws: 0, leden: 0, all: 0 },
+          });
+        }
+      }
+    }, 180);
 
-    const matchedLeden = leden.filter(
-      (l) =>
-        l.naam.toLowerCase().includes(trimmed) ||
-        l.portefeuille.toLowerCase().includes(trimmed) ||
-        l.functielabels.some((f) => f.toLowerCase().includes(trimmed))
-    );
-
-    return {
-      standpunten: matchedStandpunten.slice(0, 5),
-      nieuws: matchedNieuws.slice(0, 5),
-      leden: matchedLeden.slice(0, 4),
+    return () => {
+      window.clearTimeout(timer);
+      controller.abort();
     };
-  }, [trimmed, standpunten, nieuws, leden]);
-
-  const totalCount =
-    results.standpunten.length + results.nieuws.length + results.leden.length;
+  }, [open, trimmed]);
 
   if (!open) return null;
+
+  const isSearching = Boolean(trimmed);
+  const currentRemote =
+    isSearching && remoteResult && remoteResult.query === trimmed
+      ? remoteResult
+      : null;
+  const loading = isSearching && !currentRemote;
+  const activeResults: SiteSearchResult = isSearching
+    ? currentRemote ?? {
+        query: trimmed,
+        standpunten: [],
+        nieuws: [],
+        leden: [],
+        totals: { standpunten: 0, nieuws: 0, leden: 0, all: 0 },
+      }
+    : {
+        query: "",
+        standpunten: standpunten.slice(0, 4).map((s) => ({
+          _id: s._id,
+          thema: s.thema,
+          slug: s.slug,
+          korteSamenvatting: s.korteSamenvatting,
+        })),
+        nieuws: nieuws.slice(0, 3).map((n) => ({
+          _id: n._id,
+          titel: n.titel,
+          slug: n.slug,
+          datum: n.datum,
+          categorie: n.categorie,
+          samenvatting: n.samenvatting,
+          auteur: n.auteur,
+        })),
+        leden: [],
+        totals: {
+          standpunten: Math.min(4, standpunten.length),
+          nieuws: Math.min(3, nieuws.length),
+          leden: 0,
+          all: Math.min(4, standpunten.length) + Math.min(3, nieuws.length),
+        },
+      };
+
+  const hasMoreResults =
+    isSearching &&
+    (activeResults.totals.nieuws > activeResults.nieuws.length ||
+      activeResults.totals.standpunten > activeResults.standpunten.length ||
+      activeResults.totals.leden > activeResults.leden.length);
 
   return (
     <div
@@ -104,9 +145,17 @@ export function SearchOverlay({
           action="/zoeken"
           method="GET"
           role="search"
+          onSubmit={() => onClose()}
           className="flex items-center gap-2.5 rounded-xl border-2 border-[#174734]/25 bg-[#FAF8F5] px-4 py-2.5 focus-within:border-[#174734] focus-within:bg-white"
         >
-          <Search className="h-5 w-5 shrink-0 text-[#174734]" aria-hidden="true" />
+          {loading ? (
+            <Loader2
+              className="h-5 w-5 shrink-0 animate-spin text-[#FE5000]"
+              aria-hidden="true"
+            />
+          ) : (
+            <Search className="h-5 w-5 shrink-0 text-[#174734]" aria-hidden="true" />
+          )}
           <label htmlFor="site-search-input" className="sr-only">
             Zoek in nieuwsberichten, standpunten en leden
           </label>
@@ -148,32 +197,36 @@ export function SearchOverlay({
 
         {/* Directe live zoekresultaten */}
         <div className="mt-4 max-h-[55vh] overflow-y-auto pr-1">
-          {!trimmed && (
+          {!isSearching && (
             <p className="mb-3 text-xs font-semibold tracking-wider text-[#55615C] uppercase">
               Populaire thema&apos;s en recent nieuws
             </p>
           )}
 
-          {trimmed && totalCount === 0 ? (
+          {isSearching && loading ? (
+            <div className="rounded-xl bg-[#F6F3EE] p-6 text-center text-sm font-medium text-[#55615C]">
+              Bezig met zoeken in alle berichten, standpunten en teamleden...
+            </div>
+          ) : isSearching && activeResults.totals.all === 0 ? (
             <div className="rounded-xl bg-[#F6F3EE] p-6 text-center">
               <p className="font-semibold text-[#1A2420]">
-                Geen resultaten gevonden voor &ldquo;{query}&rdquo;
+                Geen resultaten gevonden voor &ldquo;{trimmed}&rdquo;
               </p>
               <p className="mt-1 text-sm text-[#55615C]">
-                Probeer een ander trefwoord, zoals <em>wonen</em>, <em>verkeer</em>,{" "}
-                <em>groen</em> of <em>Krommenie</em>.
+                Probeer een ander trefwoord, zoals <em>Zaanse Schans</em>, <em>wonen</em>,{" "}
+                <em>verkeer</em> of <em>Krommenie</em>.
               </p>
             </div>
           ) : (
             <div className="space-y-5">
-              {results.standpunten.length > 0 && (
+              {activeResults.standpunten.length > 0 && (
                 <div>
                   <div className="mb-2 flex items-center gap-2 text-xs font-bold tracking-wider text-[#174734] uppercase">
                     <FileText className="h-4 w-4 text-[#FE5000]" aria-hidden="true" />
-                    Standpunten ({results.standpunten.length})
+                    Standpunten ({activeResults.totals.standpunten})
                   </div>
                   <ul className="space-y-1.5">
-                    {results.standpunten.map((s) => (
+                    {activeResults.standpunten.map((s) => (
                       <li key={s._id}>
                         <Link
                           href={`/standpunten?thema=${s.slug}`}
@@ -199,14 +252,14 @@ export function SearchOverlay({
                 </div>
               )}
 
-              {results.nieuws.length > 0 && (
+              {activeResults.nieuws.length > 0 && (
                 <div>
                   <div className="mb-2 flex items-center gap-2 text-xs font-bold tracking-wider text-[#174734] uppercase">
                     <Newspaper className="h-4 w-4 text-[#FE5000]" aria-hidden="true" />
-                    Nieuwsberichten ({results.nieuws.length})
+                    Nieuwsberichten ({activeResults.totals.nieuws})
                   </div>
                   <ul className="space-y-1.5">
-                    {results.nieuws.map((n) => (
+                    {activeResults.nieuws.map((n) => (
                       <li key={n._id}>
                         <Link
                           href={`/nieuws/${n.slug}`}
@@ -237,14 +290,14 @@ export function SearchOverlay({
                 </div>
               )}
 
-              {results.leden.length > 0 && (
+              {activeResults.leden.length > 0 && (
                 <div>
                   <div className="mb-2 flex items-center gap-2 text-xs font-bold tracking-wider text-[#174734] uppercase">
                     <Users className="h-4 w-4 text-[#FE5000]" aria-hidden="true" />
-                    Onze mensen ({results.leden.length})
+                    Onze mensen ({activeResults.totals.leden})
                   </div>
                   <ul className="space-y-1.5">
-                    {results.leden.map((l) => (
+                    {activeResults.leden.map((l) => (
                       <li key={l._id}>
                         <Link
                           href={`/onze-mensen/${l.slug}`}
@@ -255,7 +308,9 @@ export function SearchOverlay({
                             <p className="text-sm font-semibold text-[#1A2420] group-hover:text-[#FE5000]">
                               {l.naam}
                             </p>
-                            <p className="text-xs text-[#55615C]">{l.portefeuille}</p>
+                            <p className="line-clamp-1 text-xs text-[#55615C]">
+                              {l.portefeuille}
+                            </p>
                           </div>
                           <ArrowRight
                             className="h-4 w-4 shrink-0 text-[#55615C] transition-transform group-hover:translate-x-1 group-hover:text-[#FE5000]"
@@ -265,6 +320,19 @@ export function SearchOverlay({
                       </li>
                     ))}
                   </ul>
+                </div>
+              )}
+
+              {hasMoreResults && (
+                <div className="pt-1 text-center">
+                  <Link
+                    href={`/zoeken?q=${encodeURIComponent(trimmed)}`}
+                    onClick={onClose}
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-[#174734] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#FE5000]"
+                  >
+                    <span>Bekijk alle {activeResults.totals.all} resultaten</span>
+                    <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </Link>
                 </div>
               )}
             </div>
