@@ -3,11 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, FileText, Newspaper, Search, Users } from "lucide-react";
 import { formatDutchDate } from "@/lib/format";
-import {
-  getLeden,
-  getNieuwsberichten,
-  getStandpunten,
-} from "@/sanity/lib/fetch";
+import { searchSiteContent } from "@/sanity/lib/fetch";
 
 export const dynamic = "force-dynamic";
 
@@ -21,50 +17,28 @@ interface ZoekenPageProps {
   searchParams: Promise<{ q?: string }>;
 }
 
-const SUGGESTIES = ["wonen", "verkeer", "groen", "Krommenie", "veiligheid", "bestuur"];
+const SUGGESTIES = [
+  "Zaanse Schans",
+  "wonen",
+  "verkeer",
+  "groen",
+  "Krommenie",
+  "veiligheid",
+];
 
 export default async function ZoekenPage({ searchParams }: ZoekenPageProps) {
   const { q = "" } = await searchParams;
   const query = typeof q === "string" ? q.trim() : "";
-  const trimmed = query.toLowerCase();
 
-  const [standpunten, nieuws, leden] = await Promise.all([
-    getStandpunten(),
-    getNieuwsberichten(),
-    getLeden(),
-  ]);
+  const searchResult = await searchSiteContent(query);
+  const {
+    standpunten: matchedStandpunten,
+    nieuws: matchedNieuws,
+    leden: matchedLeden,
+    totals,
+  } = searchResult;
 
-  const matchedStandpunten = trimmed
-    ? standpunten.filter(
-        (s) =>
-          s.thema.toLowerCase().includes(trimmed) ||
-          s.korteSamenvatting.toLowerCase().includes(trimmed) ||
-          s.uitgebreideTekst.some((p) => p.toLowerCase().includes(trimmed)) ||
-          s.kernpunten.some((k) => k.toLowerCase().includes(trimmed))
-      )
-    : standpunten.slice(0, 4);
-
-  const matchedNieuws = trimmed
-    ? nieuws.filter(
-        (n) =>
-          n.titel.toLowerCase().includes(trimmed) ||
-          n.categorie.toLowerCase().includes(trimmed) ||
-          n.samenvatting.toLowerCase().includes(trimmed) ||
-          n.inhoud.some((p) => p.toLowerCase().includes(trimmed))
-      )
-    : nieuws.slice(0, 4);
-
-  const matchedLeden = trimmed
-    ? leden.filter(
-        (l) =>
-          l.naam.toLowerCase().includes(trimmed) ||
-          l.portefeuille.toLowerCase().includes(trimmed) ||
-          l.functielabels.some((f) => f.toLowerCase().includes(trimmed))
-      )
-    : [];
-
-  const totalCount =
-    matchedStandpunten.length + matchedNieuws.length + matchedLeden.length;
+  const totalCount = totals.all;
 
   return (
     <div className="pt-[82px] sm:pt-[104px]">
@@ -73,7 +47,7 @@ export default async function ZoekenPage({ searchParams }: ZoekenPageProps) {
           <div className="text-center">
             <h1
               id="zoeken-kop"
-              className="text-4xl font-extrabold tracking-tight text-[#174734] sm:text-5xl"
+              className="text-3xl font-bold tracking-tight text-[#174734] sm:text-4xl"
             >
               Zoeken op de website
             </h1>
@@ -132,7 +106,7 @@ export default async function ZoekenPage({ searchParams }: ZoekenPageProps) {
 
           {/* Resultaten */}
           <div className="mt-12">
-            {trimmed ? (
+            {query ? (
               <p className="mb-6 text-sm font-semibold text-[#55615C]">
                 {totalCount === 1
                   ? `1 resultaat gevonden voor "${query}"`
@@ -144,14 +118,14 @@ export default async function ZoekenPage({ searchParams }: ZoekenPageProps) {
               </p>
             )}
 
-            {trimmed && totalCount === 0 ? (
+            {query && totalCount === 0 ? (
               <div className="rounded-2xl bg-[#F6F3EE] p-10 text-center">
                 <p className="text-lg font-bold text-[#1A2420]">
                   Geen resultaten gevonden voor &ldquo;{query}&rdquo;
                 </p>
                 <p className="mt-2 text-sm text-[#55615C]">
-                  Probeer een ander trefwoord, zoals <em>wonen</em>, <em>verkeer</em>,{" "}
-                  <em>groen</em> of een wijknaam zoals <em>Krommenie</em>.
+                  Probeer een ander trefwoord, zoals <em>Zaanse Schans</em>, <em>wonen</em>,{" "}
+                  <em>verkeer</em> of een wijknaam zoals <em>Krommenie</em>.
                 </p>
               </div>
             ) : (
@@ -213,6 +187,11 @@ export default async function ZoekenPage({ searchParams }: ZoekenPageProps) {
                               <p className="mt-1 font-bold text-[#1A2420] group-hover:text-[#FE5000]">
                                 {n.titel}
                               </p>
+                              {n.samenvatting && (
+                                <p className="mt-1 line-clamp-2 text-sm text-[#55615C]">
+                                  {n.samenvatting}
+                                </p>
+                              )}
                             </div>
                             <ArrowRight
                               className="h-4 w-4 shrink-0 text-[#55615C] transition-transform group-hover:translate-x-1 group-hover:text-[#FE5000]"
