@@ -11,6 +11,8 @@ export const SITE_INSTELLINGEN_QUERY = `*[_type == "siteInstellingen"][0]{
   rechterBanner
 }`;
 
+// Lichtgewicht lijst-query (zonder volledige artikeltekst) zodat de Next.js Data Cache
+// ruim onder de 2 MB blijft en elke pagina razendsnel laadt. Detailpagina's gebruiken NIEUWS_BY_SLUG_QUERY.
 export const NIEUWS_QUERY = `*[_type == "nieuwsbericht"] | order(datum desc) {
   _id,
   titel,
@@ -21,17 +23,6 @@ export const NIEUWS_QUERY = `*[_type == "nieuwsbericht"] | order(datum desc) {
   "afbeeldingAlt": coalesce(afbeelding.alt, titel),
   samenvatting,
   auteur
-}`;
-
-export const NIEUWS_SEARCH_INDEX_QUERY = `*[_type == "nieuwsbericht"] | order(datum desc) {
-  _id,
-  titel,
-  "slug": slug.current,
-  datum,
-  categorie,
-  samenvatting,
-  auteur,
-  "tekst": pt::text(inhoud)
 }`;
 
 export const NIEUWS_BY_SLUG_QUERY = `*[_type == "nieuwsbericht" && slug.current == $slug][0] {
