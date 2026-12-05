@@ -2,7 +2,6 @@ import React from "react";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import {
-  getLeden,
   getNieuwsberichten,
   getSiteInstellingen,
   getStandpunten,
@@ -13,11 +12,10 @@ export default async function SiteLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const [settings, nieuws, standpunten, leden] = await Promise.all([
+  const [settings, nieuws, standpunten] = await Promise.all([
     getSiteInstellingen(),
     getNieuwsberichten(),
     getStandpunten(),
-    getLeden(),
   ]);
 
   return (
@@ -30,7 +28,11 @@ export default async function SiteLayout({
         Direct naar hoofdinhoud
       </a>
 
-      <Header nieuws={nieuws} standpunten={standpunten} leden={leden} />
+      <Header
+        nieuws={nieuws.slice(0, 3)}
+        standpunten={standpunten.slice(0, 4)}
+        leden={[]}
+      />
       <main id="hoofdinhoud" className="flex-1">
         {children}
       </main>
