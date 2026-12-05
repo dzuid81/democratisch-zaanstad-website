@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { Menu, Search, X } from "lucide-react";
 import type { Lid, Nieuwsbericht, Standpunt } from "@/types/content";
 import { Logo } from "./Logo";
+import { LanguageToggle, type SiteLanguage } from "./LanguageToggle";
 import { SearchOverlay } from "./SearchOverlay";
 
 interface HeaderProps {
@@ -30,6 +31,7 @@ export function Header({ nieuws, standpunten, leden }: HeaderProps) {
   const [isScrolled, setIsScrolled] = useState(false);
   const [openMenuPath, setOpenMenuPath] = useState<string | null>(null);
   const [searchOpen, setSearchOpen] = useState(false);
+  const [language, setLanguage] = useState<SiteLanguage>("nl");
 
   const closeSearch = useCallback(() => setSearchOpen(false), []);
 
@@ -230,6 +232,12 @@ export function Header({ nieuws, standpunten, leden }: HeaderProps) {
                 <Search className="h-5 w-5" aria-hidden="true" />
               )}
             </Link>
+
+            <LanguageToggle
+              value={language}
+              onChange={setLanguage}
+              className="ml-1 lg:ml-1.5"
+            />
           </nav>
 
           {/* Alleen smalle smartphones (< 640px): Word lid + zoeken + compact menu-icoon op 1 rij */}
@@ -315,6 +323,10 @@ export function Header({ nieuws, standpunten, leden }: HeaderProps) {
                   </Link>
                 );
               })}
+
+              <div className="mt-2 flex items-center justify-center border-t border-black/10 pt-3 pb-1">
+                <LanguageToggle value={language} onChange={setLanguage} />
+              </div>
             </div>
           </nav>
         )}
