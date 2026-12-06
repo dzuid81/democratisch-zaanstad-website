@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Eenmalig (en herstartbaar) CLI-migratiescript om alle bestaande Nederlandse Sanity-documenten
- * via de Gemini API (gemini-2.5-flash) te vertalen naar het Engels en direct te publiceren.
+ * via de Gemini API (gemini-3.5-flash-lite) te vertalen naar het Engels en direct te publiceren.
  *
  * Gebruik:
  *   node scripts/translate-existing-content.mjs --dry-run
@@ -103,7 +103,7 @@ const apiVersion = process.env.NEXT_PUBLIC_SANITY_API_VERSION || "2025-01-01";
 const sanityToken =
   process.env.SANITY_API_WRITE_TOKEN?.trim() || process.env.SANITY_API_TOKEN?.trim() || "";
 const geminiKey = process.env.GEMINI_API_KEY?.trim() || "";
-const geminiModel = process.env.GEMINI_MODEL?.trim() || "gemini-2.5-flash";
+const geminiModel = process.env.GEMINI_MODEL?.trim() || "gemini-3.5-flash-lite";
 
 function collectPortable(blocks, prefix, bag) {
   if (!Array.isArray(blocks)) return;
