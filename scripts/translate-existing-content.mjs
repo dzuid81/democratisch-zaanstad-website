@@ -73,6 +73,7 @@ STRICT RULES — FOLLOW EVERY SINGLE RULE WITHOUT EXCEPTION:
    - Bestuur -> Party Board
    - Motie -> Motion
    - Amendement -> Amendment
+   - Standpunt / standpunten -> position / positions (NEVER write "standpoint" or "standpoints")
    - Dorpen en wijken -> villages and neighbourhoods
 4. JSON output format:
    - Return ONLY a valid JSON object with the EXACT same keys and their English translations as string values.
