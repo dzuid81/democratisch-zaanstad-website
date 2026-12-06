@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
-import { sendContactEmail } from "@/lib/mailer";
+import { sendContactEmail, sendUserConfirmationEmail } from "@/lib/mailer";
 import { checkRateLimit } from "@/lib/rateLimit";
+import { isLocale, localizePath, type Locale } from "@/i18n/config";
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -9,15 +10,19 @@ function cleanString(value: unknown, maxLen = 200): string {
   return value.trim().slice(0, maxLen);
 }
 
-function buildRedirectResponse(params: Record<string, string | undefined>): Response {
+function buildRedirectResponse(
+  locale: Locale,
+  params: Record<string, string | undefined>
+): Response {
   const sp = new URLSearchParams();
   for (const [k, v] of Object.entries(params)) {
     if (v) sp.set(k, v);
   }
+  const basePath = localizePath("/contact", locale);
   return new Response(null, {
     status: 303,
     headers: {
-      Location: `/contact?${sp.toString()}#contactformulier`,
+      Location: `${basePath}?${sp.toString()}#contactformulier`,
       "Cache-Control": "no-store",
     },
   });
@@ -59,11 +64,18 @@ async function parseRequestBody(
 
 export async function POST(request: Request) {
   let wantsJson = false;
+  let locale: Locale = "nl";
 
   try {
     const parsed = await parseRequestBody(request);
     wantsJson = parsed.wantsJson;
     const body = parsed.data;
+
+    const rawLocale = cleanString(body.locale, 10).toLowerCase();
+    if (isLocale(rawLocale)) {
+      locale = rawLocale;
+    }
+    const isEn = locale === "en";
 
     // Rate-limiting: max 5 berichten per IP per 10 minuten
     const rate = checkRateLimit(request, {
@@ -72,8 +84,9 @@ export async function POST(request: Request) {
       windowMs: 10 * 60_000,
     });
     if (!rate.allowed) {
-      const msg =
-        "Je hebt in korte tijd te veel berichten verstuurd. Probeer het over enkele minuten opnieuw of mail rechtstreeks naar info@democratischzaanstad.nl.";
+      const msg = isEn
+        ? "You have sent too many messages in a short time. Please try again in a few minutes or email info@democratischzaanstad.nl directly."
+        : "Je hebt in korte tijd te veel berichten verstuurd. Probeer het over enkele minuten opnieuw of mail rechtstreeks naar info@democratischzaanstad.nl.";
       if (wantsJson) {
         return NextResponse.json(
           { ok: false, error: msg },
@@ -83,7 +96,7 @@ export async function POST(request: Request) {
           }
         );
       }
-      return buildRedirectResponse({ status: "error", fout: msg });
+      return buildRedirectResponse(locale, { status: "error", fout: msg });
     }
 
     // Honeypot tegen geautomatiseerde spambots
@@ -91,7 +104,7 @@ export async function POST(request: Request) {
       if (wantsJson) {
         return NextResponse.json({ ok: true, delivered: false });
       }
-      return buildRedirectResponse({ status: "ok" });
+      return buildRedirectResponse(locale, { status: "ok" });
     }
 
     const naam = cleanString(body.naam, 120);
@@ -101,22 +114,32 @@ export async function POST(request: Request) {
 
     const errors: Record<string, string> = {};
     if (naam.length < 2) {
-      errors.naam = "Vul je naam in (minimaal 2 tekens).";
+      errors.naam = isEn
+        ? "Please enter your name (at least 2 characters)."
+        : "Vul je naam in (minimaal 2 tekens).";
     }
     if (!EMAIL_REGEX.test(email)) {
-      errors.email = "Vul een geldig e-mailadres in.";
+      errors.email = isEn
+        ? "Please enter a valid email address."
+        : "Vul een geldig e-mailadres in.";
     }
     if (onderwerp.length < 3) {
-      errors.onderwerp = "Geef kort aan waar je bericht over gaat.";
+      errors.onderwerp = isEn
+        ? "Please briefly describe the subject of your message."
+        : "Geef kort aan waar je bericht over gaat.";
     }
     if (bericht.length < 10) {
-      errors.bericht = "Schrijf een bericht van minimaal 10 tekens.";
+      errors.bericht = isEn
+        ? "Please write a message of at least 10 characters."
+        : "Schrijf een bericht van minimaal 10 tekens.";
     }
 
     if (Object.keys(errors).length > 0) {
       const firstError =
         Object.values(errors)[0] ||
-        "Controleer de gemarkeerde velden in het formulier.";
+        (isEn
+          ? "Please check the highlighted fields in the form."
+          : "Controleer de gemarkeerde velden in het formulier.");
       if (wantsJson) {
         return NextResponse.json(
           {
@@ -127,7 +150,7 @@ export async function POST(request: Request) {
           { status: 400 }
         );
       }
-      return buildRedirectResponse({
+      return buildRedirectResponse(locale, {
         status: "error",
         fout: firstError,
       });
@@ -138,7 +161,24 @@ export async function POST(request: Request) {
       email,
       onderwerp,
       bericht,
+      locale,
     });
+
+    // Automatische ontvangstbevestiging naar de bezoeker in de taal van het formulier
+    try {
+      await sendUserConfirmationEmail({
+        to: email,
+        naam,
+        locale,
+        kind: "contact",
+        onderwerp,
+      });
+    } catch (confirmError) {
+      console.error(
+        "[/api/contact] Bevestigingsmail aan bezoeker mislukt:",
+        confirmError
+      );
+    }
 
     if (wantsJson) {
       return NextResponse.json({
@@ -149,7 +189,7 @@ export async function POST(request: Request) {
       });
     }
 
-    return buildRedirectResponse({
+    return buildRedirectResponse(locale, {
       status: "ok",
       naam,
       aan: result.recipient,
@@ -158,11 +198,13 @@ export async function POST(request: Request) {
   } catch (error) {
     console.error("[/api/contact] Fout bij versturen contactformulier:", error);
     const msg =
-      "Het versturen van je bericht is helaas niet gelukt. Probeer het later opnieuw of mail direct naar info@democratischzaanstad.nl.";
+      locale === "en"
+        ? "Unfortunately, your message could not be sent. Please try again later or email info@democratischzaanstad.nl directly."
+        : "Het versturen van je bericht is helaas niet gelukt. Probeer het later opnieuw of mail direct naar info@democratischzaanstad.nl.";
     if (wantsJson) {
       return NextResponse.json({ ok: false, error: msg }, { status: 502 });
     }
-    return buildRedirectResponse({
+    return buildRedirectResponse(locale, {
       status: "error",
       fout: msg,
     });

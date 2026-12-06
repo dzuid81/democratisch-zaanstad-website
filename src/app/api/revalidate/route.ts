@@ -71,6 +71,13 @@ export async function POST(request: Request) {
   const touch = (path: string, type?: "layout" | "page") => {
     revalidatePath(path, type);
     revalidated.add(path);
+    if (path !== "/sitemap.xml") {
+      const nlPath = path === "/" ? "/nl" : `/nl${path}`;
+      const enPath = path === "/" ? "/en" : `/en${path}`;
+      revalidatePath(nlPath, type);
+      revalidatePath(enPath, type);
+      revalidated.add(enPath);
+    }
   };
 
   switch (docType) {
@@ -82,7 +89,7 @@ export async function POST(request: Request) {
       if (slug) {
         touch(`/nieuws/${slug}`);
       } else {
-        touch("/nieuws/[slug]", "page");
+        touch("/[locale]/nieuws/[slug]", "page");
       }
       break;
 
@@ -102,7 +109,7 @@ export async function POST(request: Request) {
       if (slug) {
         touch(`/onze-mensen/${slug}`);
       } else {
-        touch("/onze-mensen/[slug]", "page");
+        touch("/[locale]/onze-mensen/[slug]", "page");
       }
       break;
 

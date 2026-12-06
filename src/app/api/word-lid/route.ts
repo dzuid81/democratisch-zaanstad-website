@@ -10,8 +10,9 @@ import {
   type GeslachtOptie,
   type LidAanmeldingPayload,
 } from "@/lib/clubcollect";
-import { sendContactEmail } from "@/lib/mailer";
+import { sendContactEmail, sendUserConfirmationEmail } from "@/lib/mailer";
 import { checkRateLimit } from "@/lib/rateLimit";
+import { isLocale, localizePath, type Locale } from "@/i18n/config";
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const NL_POSTCODE_REGEX = /^[1-9]\d{3}\s?[A-Za-z]{2}$/;
@@ -29,12 +30,16 @@ function isChecked(value: unknown): boolean {
   return v === "on" || v === "true" || v === "1" || v === "ja";
 }
 
-function buildRedirectResponse(params: Record<string, string | undefined>): Response {
+function buildRedirectResponse(
+  locale: Locale,
+  params: Record<string, string | undefined>
+): Response {
   const sp = new URLSearchParams();
   for (const [k, v] of Object.entries(params)) {
     if (v) sp.set(k, v);
   }
-  const location = `/word-lid?${sp.toString()}#aanmelden`;
+  const basePath = localizePath("/word-lid", locale);
+  const location = `${basePath}?${sp.toString()}#aanmelden`;
   return new Response(null, {
     status: 303,
     headers: {
@@ -80,11 +85,18 @@ async function parseRequestBody(
 
 export async function POST(request: Request) {
   let wantsJson = false;
+  let locale: Locale = "nl";
 
   try {
     const parsed = await parseRequestBody(request);
     wantsJson = parsed.wantsJson;
     const body = parsed.data;
+
+    const rawLocale = cleanString(body.locale, 10).toLowerCase();
+    if (isLocale(rawLocale)) {
+      locale = rawLocale;
+    }
+    const isEn = locale === "en";
 
     // Rate-limiting: max 5 aanmeldingen per IP per 10 minuten
     const rate = checkRateLimit(request, {
@@ -93,8 +105,9 @@ export async function POST(request: Request) {
       windowMs: 10 * 60_000,
     });
     if (!rate.allowed) {
-      const msg =
-        "Er zijn in korte tijd te veel aanmeldingen vanaf dit adres verstuurd. Probeer het over enkele minuten opnieuw.";
+      const msg = isEn
+        ? "Too many membership applications have been submitted from this address. Please try again in a few minutes."
+        : "Er zijn in korte tijd te veel aanmeldingen vanaf dit adres verstuurd. Probeer het over enkele minuten opnieuw.";
       if (wantsJson) {
         return NextResponse.json(
           { ok: false, error: msg },
@@ -104,7 +117,7 @@ export async function POST(request: Request) {
           }
         );
       }
-      return buildRedirectResponse({ status: "error", fout: msg });
+      return buildRedirectResponse(locale, { status: "error", fout: msg });
     }
 
     // Honeypot tegen spambots
@@ -112,7 +125,7 @@ export async function POST(request: Request) {
       if (wantsJson) {
         return NextResponse.json({ ok: true, delivered: false });
       }
-      return buildRedirectResponse({ status: "ok" });
+      return buildRedirectResponse(locale, { status: "ok" });
     }
 
     const aanhef = cleanString(body.aanhef, 30);
@@ -139,7 +152,9 @@ export async function POST(request: Request) {
     const errors: Record<string, string> = {};
 
     if (achternaam.length < 2) {
-      errors.achternaam = "Vul je achternaam in.";
+      errors.achternaam = isEn
+        ? "Please enter your last name."
+        : "Vul je achternaam in.";
     }
 
     const geslacht: GeslachtOptie | null =
@@ -149,35 +164,51 @@ export async function POST(request: Request) {
         ? geslachtRaw
         : null;
     if (!geslacht) {
-      errors.geslacht = "Selecteer een keuze bij geslacht.";
+      errors.geslacht = isEn
+        ? "Please select an option for gender."
+        : "Selecteer een keuze bij geslacht.";
     }
 
     if (geboortedatumRaw && !ISO_DATE_REGEX.test(geboortedatumRaw)) {
-      errors.geboortedatum = "Vul een geldige geboortedatum in.";
+      errors.geboortedatum = isEn
+        ? "Please enter a valid date of birth."
+        : "Vul een geldige geboortedatum in.";
     }
 
     if (!EMAIL_REGEX.test(email)) {
-      errors.email = "Vul een geldig e-mailadres in.";
+      errors.email = isEn
+        ? "Please enter a valid email address."
+        : "Vul een geldig e-mailadres in.";
     }
 
     if (straat.length < 2) {
-      errors.straat = "Vul je straatnaam in.";
+      errors.straat = isEn
+        ? "Please enter your street name."
+        : "Vul je straatnaam in.";
     }
 
     if (huisnummer.length < 1) {
-      errors.huisnummer = "Vul je huisnummer in.";
+      errors.huisnummer = isEn
+        ? "Please enter your house number."
+        : "Vul je huisnummer in.";
     }
 
     if (land === "NL") {
       if (!NL_POSTCODE_REGEX.test(postcode)) {
-        errors.postcode = "Vul een geldige Nederlandse postcode in (bijv. 1506 CB).";
+        errors.postcode = isEn
+          ? "Please enter a valid Dutch postal code (e.g. 1506 CB)."
+          : "Vul een geldige Nederlandse postcode in (bijv. 1506 CB).";
       }
     } else if (postcode.length < 3) {
-      errors.postcode = "Vul je postcode in.";
+      errors.postcode = isEn
+        ? "Please enter your postal code."
+        : "Vul je postcode in.";
     }
 
     if (woonplaats.length < 2) {
-      errors.woonplaats = "Vul je woonplaats in.";
+      errors.woonplaats = isEn
+        ? "Please enter your town or city."
+        : "Vul je woonplaats in.";
     }
 
     const betaalmethode: BetaalMethode | null =
@@ -185,33 +216,40 @@ export async function POST(request: Request) {
         ? betaalmethodeRaw
         : null;
     if (!betaalmethode) {
-      errors.betaalmethode = "Kies een betaalmethode (iDEAL of Automatische incasso).";
+      errors.betaalmethode = isEn
+        ? "Please choose a payment method (iDEAL or SEPA direct debit)."
+        : "Kies een betaalmethode (iDEAL of Automatische incasso).";
     }
 
     let normalizedIban: string | undefined;
     if (betaalmethode === "incasso") {
       if (!ibanRaw || !isValidIban(ibanRaw)) {
-        errors.iban =
-          "Vul een geldig IBAN-rekeningnummer in voor automatische incasso (bijv. NL91 ABNA 0417 1643 00).";
+        errors.iban = isEn
+          ? "Please enter a valid IBAN bank account number for SEPA direct debit (e.g. NL91 ABNA 0417 1643 00)."
+          : "Vul een geldig IBAN-rekeningnummer in voor automatische incasso (bijv. NL91 ABNA 0417 1643 00).";
       } else {
         normalizedIban = normalizeIban(ibanRaw);
       }
 
       if (!machtiging) {
-        errors.machtiging =
-          "Vink de SEPA-machtiging aan om per automatische incasso te betalen.";
+        errors.machtiging = isEn
+          ? "Please tick the SEPA direct debit mandate box to pay by direct debit."
+          : "Vink de SEPA-machtiging aan om per automatische incasso te betalen.";
       }
     }
 
     if (!akkoord) {
-      errors.akkoord =
-        "Geef toestemming voor het verwerken van je lidmaatschapsgegevens.";
+      errors.akkoord = isEn
+        ? "Please consent to the processing of your membership details."
+        : "Geef toestemming voor het verwerken van je lidmaatschapsgegevens.";
     }
 
     if (Object.keys(errors).length > 0 || !geslacht || !betaalmethode) {
       const firstError =
         Object.values(errors)[0] ||
-        "Controleer de verplichte velden in het formulier.";
+        (isEn
+          ? "Please check the required fields in the form."
+          : "Controleer de verplichte velden in het formulier.");
 
       if (wantsJson) {
         return NextResponse.json(
@@ -219,7 +257,7 @@ export async function POST(request: Request) {
           { status: 400 }
         );
       }
-      return buildRedirectResponse({
+      return buildRedirectResponse(locale, {
         status: "error",
         fout: firstError,
         betaalmethode: betaalmethodeRaw || undefined,
@@ -250,7 +288,7 @@ export async function POST(request: Request) {
     const clubCollectResult = await submitToClubCollect(payload);
     const volledigeNaam = formatVolledigeNaam(payload);
 
-    // Optioneel: stuur ook een e-mailmelding naar het secretariaat als SMTP/Resend actief is
+    // Stuur e-mailmelding naar het secretariaat en bevestigingsmail naar aanmelder (in NL of EN)
     if (process.env.RESEND_API_KEY || process.env.SMTP_HOST) {
       try {
         const adresRegel = [
@@ -287,6 +325,7 @@ export async function POST(request: Request) {
           email,
           onderwerp: `Nieuwe ledenaanmelding: ${volledigeNaam}`,
           bericht: berichtRegels.join("\n"),
+          locale,
         });
       } catch (mailError) {
         console.error(
@@ -294,6 +333,22 @@ export async function POST(request: Request) {
           mailError
         );
       }
+    }
+
+    try {
+      await sendUserConfirmationEmail({
+        to: email,
+        naam: volledigeNaam,
+        locale,
+        kind: "word-lid",
+        referentie: clubCollectResult.externalInvoiceNumber,
+        betaalmethode,
+      });
+    } catch (confirmError) {
+      console.error(
+        "[/api/word-lid] Bevestigingsmail aan nieuw lid mislukt:",
+        confirmError
+      );
     }
 
     if (wantsJson) {
@@ -306,7 +361,7 @@ export async function POST(request: Request) {
       });
     }
 
-    return buildRedirectResponse({
+    return buildRedirectResponse(locale, {
       status: "ok",
       naam: volledigeNaam,
       betaalmethode,
@@ -316,12 +371,14 @@ export async function POST(request: Request) {
   } catch (error) {
     console.error("[/api/word-lid] Fout bij verwerken ledenaanmelding:", error);
     const message =
-      "Er ging iets mis bij het verwerken van je aanmelding. Probeer het opnieuw of gebruik de directe ClubCollect-link rechtsboven in het formulier.";
+      locale === "en"
+        ? "Something went wrong while processing your application. Please try again or use the direct ClubCollect link at the top right of the form."
+        : "Er ging iets mis bij het verwerken van je aanmelding. Probeer het opnieuw of gebruik de directe ClubCollect-link rechtsboven in het formulier.";
 
     if (wantsJson) {
       return NextResponse.json({ ok: false, error: message }, { status: 502 });
     }
-    return buildRedirectResponse({
+    return buildRedirectResponse(locale, {
       status: "error",
       fout: message,
     });
