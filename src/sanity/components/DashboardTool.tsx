@@ -283,7 +283,7 @@ export function DashboardTool() {
               src="/images/logo-dz-official.png?v=2"
               alt="Democratisch Zaanstad"
               style={{
-                height: "70px",
+                height: "84px",
                 width: "auto",
                 display: "block",
                 flexShrink: 0,

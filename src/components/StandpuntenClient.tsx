@@ -177,9 +177,9 @@ export function StandpuntenClient({
                 <img
                   src="/images/logo-dz-official.png?v=2"
                   alt=""
-                  width={156}
-                  height={142}
-                  className="h-auto w-[156px] object-contain opacity-95"
+                  width={172}
+                  height={157}
+                  className="h-auto w-[172px] object-contain opacity-95"
                 />
               </div>
             </div>

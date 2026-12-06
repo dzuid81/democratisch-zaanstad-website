@@ -22,7 +22,7 @@ export function StudioLogo() {
         src="/images/logo-dz-official.png?v=2"
         alt="Democratisch Zaanstad"
         style={{
-          height: "32px",
+          height: "38px",
           width: "auto",
           display: "block",
           objectFit: "contain",
