@@ -1,26 +1,22 @@
 import React from "react";
 import type { Metadata } from "next";
 import Image from "next/image";
+import { notFound } from "next/navigation";
 import { Check, Quote } from "lucide-react";
 import { WordLidForm } from "@/components/WordLidForm";
+import {
+  getAlternateLanguages,
+  isLocale,
+  localizePath,
+  type Locale,
+} from "@/i18n/config";
+import { getMessages } from "@/i18n/messages";
 import { getSiteInstellingen } from "@/sanity/lib/fetch";
-
-export const metadata: Metadata = {
-  title: "Word lid",
-  description:
-    "Word lid van Democratisch Zaanstad en bouw samen met ons aan een veilig, betaalbaar en leefbaar Zaanstad.",
-};
-
-const LID_VOORDELEN = [
-  "Praat en stem direct mee op de Algemene Ledenvergadering over onze koers en kieslijst.",
-  "Blijf als eerste op de hoogte van bijeenkomsten, wijkacties en fractienieuws.",
-  "Geen Haagse partijlijn: jouw lokale geluid voor Zaanstad telt écht mee.",
-  "Bepaal zelf hoe actief je wilt zijn — van steunend lid tot meedenken in werkgroepen.",
-];
 
 export const dynamic = "force-dynamic";
 
 interface WordLidPageProps {
+  params: Promise<{ locale: string }>;
   searchParams: Promise<{
     status?: string;
     fout?: string;
@@ -31,9 +27,35 @@ interface WordLidPageProps {
   }>;
 }
 
-export default async function WordLidPage({ searchParams }: WordLidPageProps) {
-  const [settings, params] = await Promise.all([
-    getSiteInstellingen(),
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale: raw } = await params;
+  const locale: Locale = isLocale(raw) ? raw : "nl";
+  const m = getMessages(locale);
+
+  return {
+    title: m.wordLidPage.metaTitle,
+    description: m.wordLidPage.metaDescription,
+    alternates: {
+      canonical: localizePath("/word-lid", locale),
+      ...getAlternateLanguages("/word-lid"),
+    },
+  };
+}
+
+export default async function WordLidPage({
+  params,
+  searchParams,
+}: WordLidPageProps) {
+  const { locale } = await params;
+  if (!isLocale(locale)) notFound();
+
+  const m = getMessages(locale);
+  const [settings, sp] = await Promise.all([
+    getSiteInstellingen(locale),
     searchParams,
   ]);
 
@@ -46,23 +68,21 @@ export default async function WordLidPage({ searchParams }: WordLidPageProps) {
             {/* Linkerkolom */}
             <div className="lg:col-span-6">
               <span className="inline-block rounded-full bg-[#FE5000]/10 px-3.5 py-1.5 text-xs font-bold tracking-wider text-[#FE5000] uppercase">
-                Doe met ons mee
+                {m.wordLidPage.eyebrow}
               </span>
               <h1
                 id="word-lid-kop"
                 className="mt-4 text-4xl font-extrabold tracking-tight text-[#174734] sm:text-5xl"
               >
-                Word lid van Democratisch Zaanstad
+                {m.wordLidPage.heading}
               </h1>
               <p className="mt-4 text-base leading-relaxed text-[#55615C] sm:text-lg">
-                Wil jij ook dat beslissingen in Zaanstad worden genomen met gewoon gezond
-                verstand? Sluit je aan bij onze groeiende lokale vereniging en maak samen
-                met betrokken buurtgenoten het verschil.
+                {m.wordLidPage.intro}
               </p>
 
               {/* 4 opsommingspunten */}
               <ul className="mt-6 space-y-3.5">
-                {LID_VOORDELEN.map((punt) => (
+                {m.wordLidPage.benefits.map((punt) => (
                   <li key={punt} className="flex items-start gap-3">
                     <span
                       className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#FE5000] text-white"
@@ -77,14 +97,21 @@ export default async function WordLidPage({ searchParams }: WordLidPageProps) {
 
               {/* Informatie over contributie */}
               <div className="mt-7 rounded-2xl border border-[#174734]/15 bg-[#174734]/[0.04] p-5">
-                <h2 className="text-base font-extrabold text-[#174734]">Contributie</h2>
+                <h2 className="text-base font-extrabold text-[#174734]">
+                  {m.wordLidPage.duesHeading}
+                </h2>
                 <p className="mt-1.5 text-sm leading-relaxed text-[#55615C]">
-                  De jaarlijkse contributie bedraagt{" "}
-                  <strong className="text-[#1A2420]">€ 30,00 per kalenderjaar</strong>,
-                  eenvoudig te voldoen via{" "}
-                  <strong className="text-[#1A2420]">iDEAL</strong> of{" "}
-                  <strong className="text-[#1A2420]">automatische incasso</strong> via
-                  ClubCollect.
+                  {m.wordLidPage.duesTextBefore}{" "}
+                  <strong className="text-[#1A2420]">
+                    {m.wordLidPage.duesAmount}
+                  </strong>
+                  , {m.wordLidPage.duesTextMid}{" "}
+                  <strong className="text-[#1A2420]">iDEAL</strong>{" "}
+                  {m.wordLidPage.duesOr}{" "}
+                  <strong className="text-[#1A2420]">
+                    {m.wordLidPage.duesDirectDebit}
+                  </strong>{" "}
+                  {m.wordLidPage.duesTextAfter}
                 </p>
               </div>
 
@@ -97,11 +124,10 @@ export default async function WordLidPage({ searchParams }: WordLidPageProps) {
                   />
                   <div>
                     <p className="text-base leading-relaxed font-semibold text-[#174734] italic">
-                      &ldquo;Lokale politiek werkt het best als gewone Zaankanters meedenken.
-                      Elk nieuw lid versterkt onze onafhankelijke stem in de Zaanse raad.&rdquo;
+                      &ldquo;{m.wordLidPage.quote}&rdquo;
                     </p>
                     <footer className="mt-2 text-xs font-bold tracking-wide text-[#55615C] uppercase">
-                      — Bestuur &amp; Fractie Democratisch Zaanstad
+                      {m.wordLidPage.quoteAuthor}
                     </footer>
                   </div>
                 </div>
@@ -113,7 +139,11 @@ export default async function WordLidPage({ searchParams }: WordLidPageProps) {
               <div className="relative aspect-[4/5] w-full overflow-hidden rounded-3xl bg-[#F6F3EE] shadow-xl ring-1 ring-black/5 sm:aspect-[4/4]">
                 <Image
                   src="/images/zaanstad-luchtfoto.jpg"
-                  alt="Luchtfoto van Zaanstad, de Zaan en de groene polders"
+                  alt={
+                    locale === "en"
+                      ? "Aerial view of Zaanstad, the river Zaan and surrounding green polders"
+                      : "Luchtfoto van Zaanstad, de Zaan en de groene polders"
+                  }
                   fill
                   priority
                   sizes="(max-width: 1024px) 100vw, 580px"
@@ -121,10 +151,10 @@ export default async function WordLidPage({ searchParams }: WordLidPageProps) {
                 />
                 <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#174734]/85 via-[#174734]/30 to-transparent p-7 text-white">
                   <p className="text-sm font-bold tracking-wider text-[#FE5000] uppercase">
-                    Samen voor heel Zaanstad
+                    {m.wordLidPage.photoBadge}
                   </p>
                   <p className="mt-1 text-xl font-extrabold text-white">
-                    Van Westzaan en Krommenie tot Zaandam en Poelenburg
+                    {m.wordLidPage.photoCaption}
                   </p>
                 </div>
               </div>
@@ -145,24 +175,23 @@ export default async function WordLidPage({ searchParams }: WordLidPageProps) {
               id="aanmeldformulier-kop"
               className="text-3xl font-extrabold tracking-tight text-[#174734] sm:text-4xl"
             >
-              Vul hieronder je gegevens in en word lid!
+              {m.wordLidPage.formSectionHeading}
             </h2>
             <p className="mt-3 text-base text-[#55615C]">
-              Vul hieronder je gegevens veilig in. Je lidmaatschapsaanvraag (€ 30,00 per
-              kalenderjaar) wordt direct en AVG-proof verwerkt voor onze
-              ledenadministratie in ClubCollect.
+              {m.wordLidPage.formSectionIntro}
             </p>
           </div>
 
           <div className="mt-10">
             <WordLidForm
               opzegEmail={settings.opzegEmail}
-              status={params.status}
-              fout={params.fout}
-              naam={params.naam}
-              betaalmethode={params.betaalmethode}
-              modus={params.modus}
-              referentie={params.ref}
+              status={sp.status}
+              fout={sp.fout}
+              naam={sp.naam}
+              betaalmethode={sp.betaalmethode}
+              modus={sp.modus}
+              referentie={sp.ref}
+              locale={locale}
             />
           </div>
         </div>

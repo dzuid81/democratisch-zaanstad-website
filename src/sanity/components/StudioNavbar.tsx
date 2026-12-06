@@ -19,10 +19,10 @@ export function StudioLogo() {
     >
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
-        src="/images/logo-dz-official.png"
+        src="/images/logo-dz-official.png?v=2"
         alt="Democratisch Zaanstad"
         style={{
-          height: "28px",
+          height: "32px",
           width: "auto",
           display: "block",
           objectFit: "contain",

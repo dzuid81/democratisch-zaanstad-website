@@ -4,18 +4,15 @@ import React from "react";
 import Image from "next/image";
 import { Check, ExternalLink, MessageCircle } from "lucide-react";
 import type { SiteInstellingen } from "@/types/content";
+import { useMessages } from "@/i18n/LocaleContext";
 
 interface SocialWhatsAppSectionProps {
   settings: SiteInstellingen;
 }
 
-const WHATSAPP_BULLETS = [
-  "Direct op de hoogte van belangrijke raadsbesluiten in Zaanstad",
-  "Stel eenvoudig vragen of meld een knelpunt in je eigen straat",
-  "Korte lijnen met onze raadsleden, zonder politieke omwegen",
-];
-
 export function SocialWhatsAppSection({ settings }: SocialWhatsAppSectionProps) {
+  const m = useMessages();
+
   return (
     <div className="bg-white">
       {/* 1. Facebook-banner met luchtfoto Zaanstad + donkere overlay */}
@@ -24,7 +21,7 @@ export function SocialWhatsAppSection({ settings }: SocialWhatsAppSectionProps) 
           <div className="relative overflow-hidden rounded-3xl bg-[#174734] shadow-xl">
             <Image
               src="/images/zaanstad-luchtfoto.jpg"
-              alt="Luchtfoto van Zaanstad en de rivier de Zaan"
+              alt={m.social.facebookImageAlt}
               fill
               sizes="(max-width: 1280px) 100vw, 1216px"
               className="object-cover object-center"
@@ -40,11 +37,10 @@ export function SocialWhatsAppSection({ settings }: SocialWhatsAppSectionProps) 
                   id="facebook-banner-kop"
                   className="text-3xl font-extrabold tracking-tight text-white sm:text-4xl"
                 >
-                  Blijf op de hoogte!
+                  {m.social.facebookHeading}
                 </h2>
                 <p className="mt-3 text-base leading-relaxed text-white/90 sm:text-lg">
-                  Volg onze dagelijkse updates vanuit het stadhuis, werkbezoeken in de
-                  wijken en reacties op actuele Zaanse thema&apos;s via Facebook.
+                  {m.social.facebookText}
                 </p>
                 <div className="mt-7">
                   <a
@@ -53,7 +49,7 @@ export function SocialWhatsAppSection({ settings }: SocialWhatsAppSectionProps) 
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-2.5 rounded-xl bg-white px-6 py-3.5 text-base font-bold text-[#174734] shadow-sm transition hover:bg-[#F6F3EE] hover:shadow-md"
                   >
-                    <span>Volg ons op Facebook!</span>
+                    <span>{m.social.facebookCta}</span>
                     <ExternalLink className="h-4 w-4 text-[#FE5000]" aria-hidden="true" />
                   </a>
                 </div>
@@ -89,16 +85,14 @@ export function SocialWhatsAppSection({ settings }: SocialWhatsAppSectionProps) 
                 id="whatsapp-sectie-kop"
                 className="text-3xl font-extrabold tracking-tight text-[#174734] sm:text-4xl"
               >
-                Blijf in contact met WhatsApp!
+                {m.social.whatsappHeading}
               </h2>
               <p className="mt-4 text-base leading-relaxed text-[#55615C] sm:text-lg">
-                Democratisch Zaanstad is dichtbij en makkelijk bereikbaar. Via ons
-                officiële WhatsApp-kanaal en fractienummer mis je niets en praat je
-                eenvoudig mee.
+                {m.social.whatsappText}
               </p>
 
               <ul className="mt-6 space-y-3.5">
-                {WHATSAPP_BULLETS.map((bullet) => (
+                {m.social.whatsappBullets.map((bullet) => (
                   <li key={bullet} className="flex items-start gap-3">
                     <span
                       className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#FE5000]/12 text-[#FE5000]"
@@ -119,7 +113,7 @@ export function SocialWhatsAppSection({ settings }: SocialWhatsAppSectionProps) 
                   className="inline-flex items-center gap-2 rounded-xl bg-[#174734] px-6 py-3.5 text-sm font-bold text-white shadow-sm transition hover:bg-[#0F3325]"
                 >
                   <MessageCircle className="h-4 w-4" aria-hidden="true" />
-                  <span>WhatsApp Kanaal</span>
+                  <span>{m.social.whatsappChannelCta}</span>
                 </a>
                 <a
                   href={settings.socials.whatsappNummer || "https://wa.me/31612345678"}
@@ -128,7 +122,7 @@ export function SocialWhatsAppSection({ settings }: SocialWhatsAppSectionProps) 
                   className="inline-flex items-center gap-2 rounded-xl border-2 border-[#174734] bg-white px-6 py-3.5 text-sm font-bold text-[#174734] transition hover:bg-[#174734] hover:text-white"
                 >
                   <MessageCircle className="h-4 w-4" aria-hidden="true" />
-                  <span>WhatsApp nummer</span>
+                  <span>{m.social.whatsappNumberCta}</span>
                 </a>
               </div>
             </div>
@@ -138,7 +132,7 @@ export function SocialWhatsAppSection({ settings }: SocialWhatsAppSectionProps) 
               <div className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-[#F6F3EE] shadow-xs">
                 <Image
                   src="/images/zaandam-centrum.jpg"
-                  alt="Centrum van Zaandam langs het water"
+                  alt={m.social.collageAlts[0]}
                   fill
                   sizes="(max-width: 1024px) 50vw, 280px"
                   className="object-cover"
@@ -147,7 +141,7 @@ export function SocialWhatsAppSection({ settings }: SocialWhatsAppSectionProps) 
               <div className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-[#F6F3EE] shadow-xs">
                 <Image
                   src="/images/zaanstad-buurt.jpg"
-                  alt="Inwoners op een lokale markt in Zaanstad"
+                  alt={m.social.collageAlts[1]}
                   fill
                   sizes="(max-width: 1024px) 50vw, 280px"
                   className="object-cover"
@@ -156,7 +150,7 @@ export function SocialWhatsAppSection({ settings }: SocialWhatsAppSectionProps) 
               <div className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-[#F6F3EE] shadow-xs">
                 <Image
                   src="/images/zaanstad-groen.jpg"
-                  alt="Groene polder en fietsers langs de Zaan"
+                  alt={m.social.collageAlts[2]}
                   fill
                   sizes="(max-width: 1024px) 50vw, 280px"
                   className="object-cover"
@@ -173,10 +167,10 @@ export function SocialWhatsAppSection({ settings }: SocialWhatsAppSectionProps) 
                   <MessageCircle className="h-8 w-8 fill-white/15" aria-hidden="true" />
                 </div>
                 <span className="mt-3 text-base font-extrabold tracking-tight text-white">
-                  Volg via WhatsApp
+                  {m.social.whatsappCardTitle}
                 </span>
                 <span className="mt-0.5 text-xs text-white/80">
-                  Snel, direct &amp; lokaal
+                  {m.social.whatsappCardSubtitle}
                 </span>
               </a>
             </div>

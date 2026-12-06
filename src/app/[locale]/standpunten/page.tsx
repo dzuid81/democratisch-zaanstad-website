@@ -1,9 +1,16 @@
 import React from "react";
 import type { Metadata } from "next";
 import Image from "next/image";
+import { notFound } from "next/navigation";
 import { Check, ChevronRight, Download, ExternalLink } from "lucide-react";
 import { StandpuntenClient } from "@/components/StandpuntenClient";
-import { mockNieuwsWaarden } from "@/data/mockData";
+import {
+  getAlternateLanguages,
+  isLocale,
+  localizePath,
+  type Locale,
+} from "@/i18n/config";
+import { getMessages } from "@/i18n/messages";
 import {
   getKernStandpunten,
   getSiteInstellingen,
@@ -12,24 +19,43 @@ import {
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
-  title: "Standpunten & Verkiezingsprogramma",
-  description:
-    "Lees het verkiezingsprogramma en alle lokale standpunten van Democratisch Zaanstad — per thema en per plaats.",
-};
-
 interface StandpuntenPageProps {
+  params: Promise<{ locale: string }>;
   searchParams: Promise<{ thema?: string; wijk?: string }>;
 }
 
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale: raw } = await params;
+  const locale: Locale = isLocale(raw) ? raw : "nl";
+  const m = getMessages(locale);
+
+  return {
+    title: m.standpuntenPage.metaTitle,
+    description: m.standpuntenPage.metaDescription,
+    alternates: {
+      canonical: localizePath("/standpunten", locale),
+      ...getAlternateLanguages("/standpunten"),
+    },
+  };
+}
+
 export default async function StandpuntenPage({
+  params,
   searchParams,
 }: StandpuntenPageProps) {
+  const { locale } = await params;
+  if (!isLocale(locale)) notFound();
+
+  const m = getMessages(locale);
   const [{ thema, wijk }, settings, standpunten, kernen] = await Promise.all([
     searchParams,
-    getSiteInstellingen(),
-    getStandpunten(),
-    getKernStandpunten(),
+    getSiteInstellingen(locale),
+    getStandpunten(locale),
+    getKernStandpunten(locale),
   ]);
 
   return (
@@ -48,20 +74,17 @@ export default async function StandpuntenPage({
                 id="verkiezingsprogramma-kop"
                 className="text-4xl leading-tight font-normal tracking-tight text-[#1A2420] sm:text-5xl"
               >
-                Verkiezingsprogramma
+                {m.standpuntenPage.manifestoHeadingTop}
                 <br />
-                <span className="font-semibold text-[#174734]">2026 – 2030</span>
+                <span className="font-semibold text-[#174734]">
+                  {m.standpuntenPage.manifestoPeriod}
+                </span>
               </h1>
               <p className="mt-5 text-[15.5px] leading-relaxed text-[#2C3531]">
-                De afgelopen jaren hebben we als Democratisch Zaanstad gewerkt aan een
-                gemeente waar mensen zich thuis voelen, veilig kunnen wonen en écht gehoord
-                worden. Een Zaanstad dat dicht bij haar inwoners staat — van Westzaan en
-                Krommenie tot Wormerveer en Zaandam.
+                {m.standpuntenPage.manifestoP1}
               </p>
               <p className="mt-4 text-[15.5px] leading-relaxed text-[#2C3531]">
-                We gaan verder met nuchtere standpunten die herkenbaar zijn voor onze
-                partij: gewoon gezond verstand, nieuwe energie, concrete ideeën en dezelfde
-                betrokkenheid bij onze wijken en dorpen.
+                {m.standpuntenPage.manifestoP2}
               </p>
 
               <div className="mt-8 flex flex-wrap items-center gap-3.5">
@@ -71,7 +94,7 @@ export default async function StandpuntenPage({
                   className="inline-flex items-center gap-2.5 rounded-xl bg-[#174734] px-6 py-3.5 text-sm font-bold text-white shadow-sm transition hover:bg-[#FE5000] hover:shadow-md sm:text-base"
                 >
                   <Download className="h-5 w-5 shrink-0" aria-hidden="true" />
-                  <span>Download</span>
+                  <span>{m.standpuntenPage.downloadCta}</span>
                 </a>
                 <a
                   href={settings.verkiezingsprogrammaPdfUrl}
@@ -80,18 +103,28 @@ export default async function StandpuntenPage({
                   className="inline-flex items-center gap-2.5 rounded-xl border-2 border-[#174734] bg-white px-6 py-3 text-sm font-bold text-[#174734] shadow-xs transition hover:border-[#FE5000] hover:bg-[#FE5000] hover:text-white hover:shadow-md sm:text-base"
                 >
                   <ExternalLink className="h-5 w-5 shrink-0" aria-hidden="true" />
-                  <span>Open in nieuw venster</span>
+                  <span>{m.standpuntenPage.openWindowCta}</span>
                 </a>
               </div>
+
+              {m.standpuntenPage.pdfLanguageNote && (
+                <p className="mt-3 text-xs text-[#55615C]">
+                  {m.standpuntenPage.pdfLanguageNote}
+                </p>
+              )}
             </div>
 
-            {/* Rechterkolom: asymmetrische 2x2 fotocollage zoals op het voorbeeld */}
+            {/* Rechterkolom: asymmetrische 2x2 fotocollage */}
             <div className="grid grid-cols-2 gap-3.5 sm:gap-4 lg:col-span-6">
               <div className="flex flex-col gap-3.5 sm:gap-4">
                 <div className="relative h-[155px] overflow-hidden rounded-xl bg-[#F6F3EE] shadow-sm sm:h-[175px]">
                   <Image
                     src="/images/zaanstad-wonen.jpg"
-                    alt="Betaalbare en groene woonwijk in Zaanstad"
+                    alt={
+                      locale === "en"
+                        ? "Affordable green residential neighbourhood in Zaanstad"
+                        : "Betaalbare en groene woonwijk in Zaanstad"
+                    }
                     fill
                     sizes="(max-width: 1024px) 50vw, 280px"
                     className="object-cover"
@@ -100,7 +133,11 @@ export default async function StandpuntenPage({
                 <div className="relative h-[240px] overflow-hidden rounded-xl bg-[#F6F3EE] shadow-sm sm:h-[275px]">
                   <Image
                     src="/images/zaanstad-groen.jpg"
-                    alt="Groen polderlandschap en fietspaden in de Zaanstreek"
+                    alt={
+                      locale === "en"
+                        ? "Green polder landscape and cycle paths in Zaanstad"
+                        : "Groen polderlandschap en fietspaden in de Zaanstreek"
+                    }
                     fill
                     sizes="(max-width: 1024px) 50vw, 280px"
                     className="object-cover"
@@ -112,7 +149,11 @@ export default async function StandpuntenPage({
                 <div className="relative h-[240px] overflow-hidden rounded-xl bg-[#F6F3EE] shadow-sm sm:h-[275px]">
                   <Image
                     src="/images/zaandam-centrum.jpg"
-                    alt="Centrum van Zaandam met karakteristieke groene houtbouw"
+                    alt={
+                      locale === "en"
+                        ? "Zaandam town centre with traditional green wooden architecture"
+                        : "Centrum van Zaandam met karakteristieke groene houtbouw"
+                    }
                     fill
                     sizes="(max-width: 1024px) 50vw, 280px"
                     className="object-cover"
@@ -121,7 +162,11 @@ export default async function StandpuntenPage({
                 <div className="relative h-[155px] overflow-hidden rounded-xl bg-[#F6F3EE] shadow-sm sm:h-[175px]">
                   <Image
                     src="/images/zaanstad-buurt.jpg"
-                    alt="Levendige lokale markt met inwoners van Zaanstad"
+                    alt={
+                      locale === "en"
+                        ? "Vibrant local market with Zaanstad residents"
+                        : "Levendige lokale markt met inwoners van Zaanstad"
+                    }
                     fill
                     sizes="(max-width: 1024px) 50vw, 280px"
                     className="object-cover"
@@ -133,15 +178,16 @@ export default async function StandpuntenPage({
         </div>
       </section>
 
-      {/* 2 & 3. Onze standpunten (tabs) + Standpunten per kern — direct gerenderd zonder Suspense */}
+      {/* 2 & 3. Onze standpunten (tabs) + Standpunten per kern */}
       <StandpuntenClient
         standpunten={standpunten}
         wijken={kernen}
         initialThema={thema}
         initialWijk={wijk}
+        locale={locale}
       />
 
-      {/* 4. Sectie "Wij staan gewoon voor:" op licht warm beige (#F6F3EE) direct boven de footer */}
+      {/* 4. Sectie "Wij staan gewoon voor:" op licht warm beige (#F6F3EE) */}
       <section
         aria-labelledby="wij-staan-voor-kop"
         className="bg-[#F6F3EE] py-16 sm:py-22"
@@ -154,11 +200,11 @@ export default async function StandpuntenPage({
                 id="wij-staan-voor-kop"
                 className="text-3xl font-normal tracking-tight text-[#1A2420] sm:text-4xl"
               >
-                Wij staan gewoon voor:
+                {m.standpuntenPage.weStandForHeading}
               </h2>
 
               <ul className="mt-7 grid grid-cols-1 gap-x-6 gap-y-3.5 sm:grid-cols-2">
-                {mockNieuwsWaarden.map((punt) => (
+                {m.nieuwsPage.values.map((punt) => (
                   <li key={punt} className="flex items-start gap-2.5">
                     <span
                       className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#FE5000] text-white shadow-xs"
@@ -178,18 +224,22 @@ export default async function StandpuntenPage({
                   href="#onze-standpunten"
                   className="inline-flex items-center gap-1.5 rounded-lg bg-[#174734] px-6 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-[#0F3325] hover:shadow-md"
                 >
-                  <span>Bekijk onze standpunten</span>
+                  <span>{m.standpuntenPage.viewPositionsCta}</span>
                   <ChevronRight className="h-4 w-4 text-white" aria-hidden="true" />
                 </a>
               </div>
             </div>
 
-            {/* Rechterkolom: 2 overlappende foto's (grote luchtfoto rechtsboven + teamfoto linksonder) */}
+            {/* Rechterkolom: 2 overlappende foto's */}
             <div className="relative mx-auto w-full max-w-md pt-2 pb-4 lg:col-span-5 lg:max-w-none">
               <div className="relative ml-auto aspect-[16/10] w-[82%] overflow-hidden rounded-xl bg-white shadow-lg">
                 <Image
                   src="/images/zaanstad-luchtfoto.jpg"
-                  alt="Luchtfoto van Zaanstad en de rivier de Zaan"
+                  alt={
+                    locale === "en"
+                      ? "Aerial view of Zaanstad and the river Zaan"
+                      : "Luchtfoto van Zaanstad en de rivier de Zaan"
+                  }
                   fill
                   sizes="(max-width: 1024px) 80vw, 400px"
                   className="object-cover"
@@ -198,7 +248,11 @@ export default async function StandpuntenPage({
               <div className="relative z-10 -mt-20 aspect-[4/3] w-[54%] overflow-hidden rounded-xl bg-white shadow-xl ring-2 ring-white/80">
                 <Image
                   src="/images/groepsfoto.jpg"
-                  alt="Betrokken team van Democratisch Zaanstad"
+                  alt={
+                    locale === "en"
+                      ? "Committed team of Democratisch Zaanstad"
+                      : "Betrokken team van Democratisch Zaanstad"
+                  }
                   fill
                   sizes="(max-width: 1024px) 55vw, 260px"
                   className="object-cover object-center"

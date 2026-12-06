@@ -1,3 +1,5 @@
+import type { Locale } from "@/i18n/config";
+
 const DUTCH_MONTHS = [
   "januari",
   "februari",
@@ -13,7 +15,22 @@ const DUTCH_MONTHS = [
   "december",
 ];
 
-export function formatDutchDate(isoDate: string): string {
+const ENGLISH_MONTHS = [
+  "January",
+  "February",
+  "March",
+  "April",
+  "May",
+  "June",
+  "July",
+  "August",
+  "September",
+  "October",
+  "November",
+  "December",
+];
+
+export function formatDate(isoDate: string, locale: Locale = "nl"): string {
   const parts = isoDate.split("-");
   if (parts.length !== 3) return isoDate;
   const year = Number(parts[0]);
@@ -22,7 +39,12 @@ export function formatDutchDate(isoDate: string): string {
   if (Number.isNaN(year) || Number.isNaN(day) || monthIdx < 0 || monthIdx > 11) {
     return isoDate;
   }
-  return `${day} ${DUTCH_MONTHS[monthIdx]} ${year}`;
+  const months = locale === "en" ? ENGLISH_MONTHS : DUTCH_MONTHS;
+  return `${day} ${months[monthIdx]} ${year}`;
+}
+
+export function formatDutchDate(isoDate: string): string {
+  return formatDate(isoDate, "nl");
 }
 
 export function getCategoryColor(categorie: string): string {

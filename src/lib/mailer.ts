@@ -1,5 +1,6 @@
 import net from "node:net";
 import tls from "node:tls";
+import type { Locale } from "@/i18n/config";
 
 export const DEFAULT_CONTACT_RECIPIENT = "info@democratischzaanstad.nl";
 
@@ -8,12 +9,31 @@ export interface ContactMailPayload {
   email: string;
   onderwerp: string;
   bericht: string;
+  locale?: Locale;
+}
+
+export interface UserConfirmationPayload {
+  to: string;
+  naam: string;
+  locale: Locale;
+  kind: "contact" | "word-lid";
+  onderwerp?: string;
+  referentie?: string;
+  betaalmethode?: "ideal" | "incasso";
 }
 
 export interface MailResult {
   delivered: boolean;
   provider: "resend" | "smtp" | "preview";
   recipient: string;
+}
+
+interface RawEmailOptions {
+  to: string;
+  replyTo?: string;
+  subject: string;
+  text: string;
+  html: string;
 }
 
 function sanitizeHeader(value: string): string {
@@ -34,6 +54,7 @@ function buildHtmlBody(payload: ContactMailPayload): string {
   const safeEmail = escapeHtml(payload.email);
   const safeOnderwerp = escapeHtml(payload.onderwerp);
   const safeBericht = escapeHtml(payload.bericht).replace(/\r?\n/g, "<br />");
+  const taalLabel = payload.locale === "en" ? "Engels (/en)" : "Nederlands";
 
   return `<!DOCTYPE html>
 <html lang="nl">
@@ -42,7 +63,8 @@ function buildHtmlBody(payload: ContactMailPayload): string {
       <h2 style="margin: 0 0 16px; color: #174734;">Nieuw bericht via het contactformulier</h2>
       <p style="margin: 0 0 8px;"><strong>Naam:</strong> ${safeNaam}</p>
       <p style="margin: 0 0 8px;"><strong>E-mailadres:</strong> <a href="mailto:${safeEmail}" style="color: #174734;">${safeEmail}</a></p>
-      <p style="margin: 0 0 16px;"><strong>Onderwerp:</strong> ${safeOnderwerp}</p>
+      <p style="margin: 0 0 8px;"><strong>Onderwerp:</strong> ${safeOnderwerp}</p>
+      <p style="margin: 0 0 16px;"><strong>Ingediend via taalversie:</strong> ${taalLabel}</p>
       <div style="padding: 16px; background: #FAF8F5; border-left: 4px solid #FE5000; border-radius: 8px;">
         ${safeBericht}
       </div>
@@ -52,16 +74,171 @@ function buildHtmlBody(payload: ContactMailPayload): string {
 }
 
 function buildTextBody(payload: ContactMailPayload): string {
+  const taalLabel = payload.locale === "en" ? "Engels (/en)" : "Nederlands";
   return [
     "Nieuw bericht via het contactformulier van Democratisch Zaanstad",
     "---------------------------------------------------------------",
     `Naam: ${payload.naam}`,
     `E-mailadres: ${payload.email}`,
     `Onderwerp: ${payload.onderwerp}`,
+    `Taalversie website: ${taalLabel}`,
     "",
     "Bericht:",
     payload.bericht,
   ].join("\n");
+}
+
+function buildConfirmationEmail(payload: UserConfirmationPayload): {
+  subject: string;
+  text: string;
+  html: string;
+} {
+  const safeNaam = escapeHtml(payload.naam);
+  const safeRef = payload.referentie ? escapeHtml(payload.referentie) : "";
+  const safeOnderwerp = payload.onderwerp ? escapeHtml(payload.onderwerp) : "";
+
+  if (payload.locale === "en") {
+    if (payload.kind === "word-lid") {
+      const paymentLine =
+        payload.betaalmethode === "incasso"
+          ? "You selected SEPA direct debit. ClubCollect will process your mandate and send a confirmation by email."
+          : "You selected payment via iDEAL. You will shortly receive a secure ClubCollect payment link by email.";
+      const subject = "Confirmation of your membership application — Democratisch Zaanstad";
+      const text = [
+        `Dear ${payload.naam},`,
+        "",
+        "Thank you for applying for membership of Democratisch Zaanstad (€ 30.00 per calendar year).",
+        paymentLine,
+        payload.referentie ? `Registration reference: ${payload.referentie}` : "",
+        "",
+        "If you have any questions about your membership, feel free to reply to info@democratischzaanstad.nl.",
+        "",
+        "Kind regards,",
+        "Party Board & Council Group",
+        "Democratisch Zaanstad — Simply Common Sense",
+      ]
+        .filter((line) => line !== undefined)
+        .join("\n");
+
+      const html = `<!DOCTYPE html>
+<html lang="en">
+  <body style="font-family: Arial, sans-serif; color: #1A2420; line-height: 1.6; margin: 0; padding: 24px; background: #F6F3EE;">
+    <div style="max-width: 600px; margin: 0 auto; background: #FFFFFF; border-radius: 16px; padding: 28px; border: 1px solid rgba(0,0,0,0.08);">
+      <h2 style="margin: 0 0 16px; color: #174734;">Welcome to Democratisch Zaanstad</h2>
+      <p style="margin: 0 0 12px;">Dear ${safeNaam},</p>
+      <p style="margin: 0 0 12px;">Thank you for applying for membership of Democratisch Zaanstad (€ 30.00 per calendar year).</p>
+      <p style="margin: 0 0 12px;">${escapeHtml(paymentLine)}</p>
+      ${safeRef ? `<p style="margin: 0 0 16px;"><strong>Registration reference:</strong> ${safeRef}</p>` : ""}
+      <p style="margin: 0 0 16px;">If you have any questions about your membership, please contact <a href="mailto:info@democratischzaanstad.nl" style="color: #174734;">info@democratischzaanstad.nl</a>.</p>
+      <p style="margin: 0; color: #55615C; font-size: 14px;">Kind regards,<br /><strong style="color: #174734;">Democratisch Zaanstad</strong> — Simply Common Sense</p>
+    </div>
+  </body>
+</html>`;
+      return { subject, text, html };
+    }
+
+    const subject = "We received your message — Democratisch Zaanstad";
+    const text = [
+      `Dear ${payload.naam},`,
+      "",
+      "Thank you for contacting Democratisch Zaanstad.",
+      payload.onderwerp ? `Subject: ${payload.onderwerp}` : "",
+      "",
+      "We have received your message and will reply personally as soon as possible — within two working days at the latest.",
+      "",
+      "Kind regards,",
+      "Council Group & Party Board",
+      "Democratisch Zaanstad — Simply Common Sense",
+    ]
+      .filter((line) => line !== undefined)
+      .join("\n");
+
+    const html = `<!DOCTYPE html>
+<html lang="en">
+  <body style="font-family: Arial, sans-serif; color: #1A2420; line-height: 1.6; margin: 0; padding: 24px; background: #F6F3EE;">
+    <div style="max-width: 600px; margin: 0 auto; background: #FFFFFF; border-radius: 16px; padding: 28px; border: 1px solid rgba(0,0,0,0.08);">
+      <h2 style="margin: 0 0 16px; color: #174734;">Thank you for your message</h2>
+      <p style="margin: 0 0 12px;">Dear ${safeNaam},</p>
+      <p style="margin: 0 0 12px;">We have received your message to Democratisch Zaanstad.</p>
+      ${safeOnderwerp ? `<p style="margin: 0 0 12px;"><strong>Subject:</strong> ${safeOnderwerp}</p>` : ""}
+      <p style="margin: 0 0 16px;">We will get back to you personally as soon as possible — within two working days at the latest.</p>
+      <p style="margin: 0; color: #55615C; font-size: 14px;">Kind regards,<br /><strong style="color: #174734;">Democratisch Zaanstad</strong> — Simply Common Sense</p>
+    </div>
+  </body>
+</html>`;
+    return { subject, text, html };
+  }
+
+  // Nederlands
+  if (payload.kind === "word-lid") {
+    const paymentLine =
+      payload.betaalmethode === "incasso"
+        ? "Je hebt gekozen voor automatische incasso (SEPA). ClubCollect verwerkt je machtiging en stuurt een bevestiging per e-mail."
+        : "Je hebt gekozen voor betaling via iDEAL. Je ontvangt binnenkort het veilige ClubCollect-betaalverzoek per e-mail.";
+    const subject = "Bevestiging van je lidmaatschapsaanvraag — Democratisch Zaanstad";
+    const text = [
+      `Beste ${payload.naam},`,
+      "",
+      "Bedankt voor je aanmelding als lid van Democratisch Zaanstad (€ 30,00 per kalenderjaar).",
+      paymentLine,
+      payload.referentie ? `Aanmeldreferentie: ${payload.referentie}` : "",
+      "",
+      "Heb je vragen over je lidmaatschap? Mail gerust naar info@democratischzaanstad.nl.",
+      "",
+      "Met vriendelijke groet,",
+      "Bestuur & Fractie",
+      "Democratisch Zaanstad — Gewoon Gezond Verstand",
+    ]
+      .filter((line) => line !== undefined)
+      .join("\n");
+
+    const html = `<!DOCTYPE html>
+<html lang="nl">
+  <body style="font-family: Arial, sans-serif; color: #1A2420; line-height: 1.6; margin: 0; padding: 24px; background: #F6F3EE;">
+    <div style="max-width: 600px; margin: 0 auto; background: #FFFFFF; border-radius: 16px; padding: 28px; border: 1px solid rgba(0,0,0,0.08);">
+      <h2 style="margin: 0 0 16px; color: #174734;">Welkom bij Democratisch Zaanstad</h2>
+      <p style="margin: 0 0 12px;">Beste ${safeNaam},</p>
+      <p style="margin: 0 0 12px;">Bedankt voor je aanmelding als lid van Democratisch Zaanstad (€ 30,00 per kalenderjaar).</p>
+      <p style="margin: 0 0 12px;">${escapeHtml(paymentLine)}</p>
+      ${safeRef ? `<p style="margin: 0 0 16px;"><strong>Aanmeldreferentie:</strong> ${safeRef}</p>` : ""}
+      <p style="margin: 0 0 16px;">Heb je vragen over je lidmaatschap? Neem gerust contact op via <a href="mailto:info@democratischzaanstad.nl" style="color: #174734;">info@democratischzaanstad.nl</a>.</p>
+      <p style="margin: 0; color: #55615C; font-size: 14px;">Met vriendelijke groet,<br /><strong style="color: #174734;">Democratisch Zaanstad</strong> — Gewoon Gezond Verstand</p>
+    </div>
+  </body>
+</html>`;
+    return { subject, text, html };
+  }
+
+  const subject = "We hebben je bericht ontvangen — Democratisch Zaanstad";
+  const text = [
+    `Beste ${payload.naam},`,
+    "",
+    "Bedankt voor je bericht aan Democratisch Zaanstad.",
+    payload.onderwerp ? `Onderwerp: ${payload.onderwerp}` : "",
+    "",
+    "Wij hebben je bericht goed ontvangen en nemen zo spoedig mogelijk — uiterlijk binnen twee werkdagen — persoonlijk contact met je op.",
+    "",
+    "Met vriendelijke groet,",
+    "Fractie & Bestuur",
+    "Democratisch Zaanstad — Gewoon Gezond Verstand",
+  ]
+    .filter((line) => line !== undefined)
+    .join("\n");
+
+  const html = `<!DOCTYPE html>
+<html lang="nl">
+  <body style="font-family: Arial, sans-serif; color: #1A2420; line-height: 1.6; margin: 0; padding: 24px; background: #F6F3EE;">
+    <div style="max-width: 600px; margin: 0 auto; background: #FFFFFF; border-radius: 16px; padding: 28px; border: 1px solid rgba(0,0,0,0.08);">
+      <h2 style="margin: 0 0 16px; color: #174734;">Bedankt voor je bericht</h2>
+      <p style="margin: 0 0 12px;">Beste ${safeNaam},</p>
+      <p style="margin: 0 0 12px;">Wij hebben je bericht aan Democratisch Zaanstad goed ontvangen.</p>
+      ${safeOnderwerp ? `<p style="margin: 0 0 12px;"><strong>Onderwerp:</strong> ${safeOnderwerp}</p>` : ""}
+      <p style="margin: 0 0 16px;">We nemen zo spoedig mogelijk — uiterlijk binnen twee werkdagen — persoonlijk contact met je op.</p>
+      <p style="margin: 0; color: #55615C; font-size: 14px;">Met vriendelijke groet,<br /><strong style="color: #174734;">Democratisch Zaanstad</strong> — Gewoon Gezond Verstand</p>
+    </div>
+  </body>
+</html>`;
+  return { subject, text, html };
 }
 
 function encodeBase64Lines(input: string): string {
@@ -75,14 +252,24 @@ function encodeMimeWord(value: string): string {
   return `=?UTF-8?B?${Buffer.from(clean, "utf8").toString("base64")}?=`;
 }
 
-async function sendViaResend(
-  payload: ContactMailPayload,
-  recipient: string
-): Promise<MailResult> {
+async function sendRawViaResend(options: RawEmailOptions): Promise<MailResult> {
   const apiKey = process.env.RESEND_API_KEY!;
+  const defaultSender = sanitizeHeader(
+    process.env.CONTACT_TO_EMAIL || DEFAULT_CONTACT_RECIPIENT
+  );
   const from =
-    process.env.MAIL_FROM ||
-    `Website Democratisch Zaanstad <${recipient}>`;
+    process.env.MAIL_FROM || `Website Democratisch Zaanstad <${defaultSender}>`;
+
+  const body: Record<string, unknown> = {
+    from,
+    to: [sanitizeHeader(options.to)],
+    subject: sanitizeHeader(options.subject),
+    text: options.text,
+    html: options.html,
+  };
+  if (options.replyTo) {
+    body.reply_to = sanitizeHeader(options.replyTo);
+  }
 
   const res = await fetch("https://api.resend.com/emails", {
     method: "POST",
@@ -90,14 +277,7 @@ async function sendViaResend(
       Authorization: `Bearer ${apiKey}`,
       "Content-Type": "application/json",
     },
-    body: JSON.stringify({
-      from,
-      to: [recipient],
-      reply_to: sanitizeHeader(payload.email),
-      subject: `[Contactformulier] ${sanitizeHeader(payload.onderwerp)}`,
-      text: buildTextBody(payload),
-      html: buildHtmlBody(payload),
-    }),
+    body: JSON.stringify(body),
   });
 
   if (!res.ok) {
@@ -105,47 +285,50 @@ async function sendViaResend(
     throw new Error(`Resend fout (${res.status}): ${errText}`);
   }
 
-  return { delivered: true, provider: "resend", recipient };
+  return { delivered: true, provider: "resend", recipient: options.to };
 }
 
-function sendViaSmtp(
-  payload: ContactMailPayload,
-  recipient: string
-): Promise<MailResult> {
+function sendRawViaSmtp(options: RawEmailOptions): Promise<MailResult> {
   const host = process.env.SMTP_HOST!;
   const port = Number(process.env.SMTP_PORT || 587);
   const user = process.env.SMTP_USER || "";
   const pass = process.env.SMTP_PASS || "";
-  const secure =
-    process.env.SMTP_SECURE === "true" || port === 465;
+  const secure = process.env.SMTP_SECURE === "true" || port === 465;
+  const recipient = sanitizeHeader(options.to);
   const fromEmail = sanitizeHeader(
-    process.env.MAIL_FROM_EMAIL || user || recipient
+    process.env.MAIL_FROM_EMAIL ||
+      user ||
+      process.env.CONTACT_TO_EMAIL ||
+      DEFAULT_CONTACT_RECIPIENT
   );
   const fromHeader =
-    process.env.MAIL_FROM ||
-    `Website Democratisch Zaanstad <${fromEmail}>`;
+    process.env.MAIL_FROM || `Website Democratisch Zaanstad <${fromEmail}>`;
 
   const boundary = `----=_DZ_${Date.now().toString(36)}`;
-  const rawMessage = [
+  const headers = [
     `From: ${sanitizeHeader(fromHeader)}`,
     `To: ${recipient}`,
-    `Reply-To: ${sanitizeHeader(payload.email)}`,
-    `Subject: ${encodeMimeWord(`[Contactformulier] ${payload.onderwerp}`)}`,
+    options.replyTo ? `Reply-To: ${sanitizeHeader(options.replyTo)}` : "",
+    `Subject: ${encodeMimeWord(options.subject)}`,
     `Date: ${new Date().toUTCString()}`,
     "MIME-Version: 1.0",
     `Content-Type: multipart/alternative; boundary="${boundary}"`,
+  ].filter(Boolean);
+
+  const rawMessage = [
+    ...headers,
     "",
     `--${boundary}`,
     'Content-Type: text/plain; charset="UTF-8"',
     "Content-Transfer-Encoding: base64",
     "",
-    encodeBase64Lines(buildTextBody(payload)),
+    encodeBase64Lines(options.text),
     "",
     `--${boundary}`,
     'Content-Type: text/html; charset="UTF-8"',
     "Content-Transfer-Encoding: base64",
     "",
-    encodeBase64Lines(buildHtmlBody(payload)),
+    encodeBase64Lines(options.html),
     "",
     `--${boundary}--`,
     "",
@@ -270,6 +453,20 @@ function sendViaSmtp(
   });
 }
 
+async function deliverEmail(options: RawEmailOptions): Promise<MailResult> {
+  if (process.env.RESEND_API_KEY) {
+    return sendRawViaResend(options);
+  }
+  if (process.env.SMTP_HOST) {
+    return sendRawViaSmtp(options);
+  }
+  return {
+    delivered: false,
+    provider: "preview",
+    recipient: options.to,
+  };
+}
+
 export async function sendContactEmail(
   payload: ContactMailPayload
 ): Promise<MailResult> {
@@ -277,25 +474,51 @@ export async function sendContactEmail(
     process.env.CONTACT_TO_EMAIL || DEFAULT_CONTACT_RECIPIENT
   );
 
-  if (process.env.RESEND_API_KEY) {
-    return sendViaResend(payload, recipient);
-  }
-
-  if (process.env.SMTP_HOST) {
-    return sendViaSmtp(payload, recipient);
-  }
-
-  // Geen e-mailserver geconfigureerd in deze preview-omgeving: log gestructureerd voor controle
-  console.info("[Contactformulier — preview-modus]", {
+  const result = await deliverEmail({
     to: recipient,
     replyTo: payload.email,
-    naam: payload.naam,
-    onderwerp: payload.onderwerp,
+    subject: `[Contactformulier] ${payload.onderwerp}`,
+    text: buildTextBody(payload),
+    html: buildHtmlBody(payload),
   });
 
-  return {
-    delivered: false,
-    provider: "preview",
-    recipient,
-  };
+  if (result.provider === "preview") {
+    console.info("[Contactformulier — preview-modus]", {
+      to: recipient,
+      replyTo: payload.email,
+      naam: payload.naam,
+      onderwerp: payload.onderwerp,
+      locale: payload.locale ?? "nl",
+    });
+  }
+
+  return result;
+}
+
+export async function sendUserConfirmationEmail(
+  payload: UserConfirmationPayload
+): Promise<MailResult> {
+  const replyTo = sanitizeHeader(
+    process.env.CONTACT_TO_EMAIL || DEFAULT_CONTACT_RECIPIENT
+  );
+  const { subject, text, html } = buildConfirmationEmail(payload);
+
+  const result = await deliverEmail({
+    to: sanitizeHeader(payload.to),
+    replyTo,
+    subject,
+    text,
+    html,
+  });
+
+  if (result.provider === "preview") {
+    console.info("[Bevestigingsmail bezoeker — preview-modus]", {
+      to: payload.to,
+      locale: payload.locale,
+      kind: payload.kind,
+      subject,
+    });
+  }
+
+  return result;
 }

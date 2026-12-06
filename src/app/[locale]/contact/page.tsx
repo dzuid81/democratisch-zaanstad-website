@@ -1,19 +1,23 @@
 import React from "react";
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 import { Mail, MapPin, MessageCircle } from "lucide-react";
 import { ContactForm } from "@/components/ContactForm";
+import { FallbackNotice } from "@/components/FallbackNotice";
 import { FaqAccordion } from "@/components/FaqAccordion";
+import {
+  getAlternateLanguages,
+  isLocale,
+  localizePath,
+  type Locale,
+} from "@/i18n/config";
+import { getMessages } from "@/i18n/messages";
 import { getFaqItems, getSiteInstellingen } from "@/sanity/lib/fetch";
-
-export const metadata: Metadata = {
-  title: "Contact",
-  description:
-    "Neem contact op met Democratisch Zaanstad via het contactformulier of bekijk de veelgestelde vragen.",
-};
 
 export const dynamic = "force-dynamic";
 
 interface ContactPageProps {
+  params: Promise<{ locale: string }>;
   searchParams: Promise<{
     status?: string;
     fout?: string;
@@ -23,12 +27,41 @@ interface ContactPageProps {
   }>;
 }
 
-export default async function ContactPage({ searchParams }: ContactPageProps) {
-  const [settings, faqItems, params] = await Promise.all([
-    getSiteInstellingen(),
-    getFaqItems(),
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale: raw } = await params;
+  const locale: Locale = isLocale(raw) ? raw : "nl";
+  const m = getMessages(locale);
+
+  return {
+    title: m.contactPage.metaTitle,
+    description: m.contactPage.metaDescription,
+    alternates: {
+      canonical: localizePath("/contact", locale),
+      ...getAlternateLanguages("/contact"),
+    },
+  };
+}
+
+export default async function ContactPage({
+  params,
+  searchParams,
+}: ContactPageProps) {
+  const { locale } = await params;
+  if (!isLocale(locale)) notFound();
+
+  const m = getMessages(locale);
+  const [settings, faqItems, sp] = await Promise.all([
+    getSiteInstellingen(locale),
+    getFaqItems(locale),
     searchParams,
   ]);
+
+  const faqHasFallback =
+    locale === "en" && faqItems.some((item) => item.isFallbackToDutch);
 
   return (
     <div className="pt-[82px] sm:pt-[104px]">
@@ -39,18 +72,16 @@ export default async function ContactPage({ searchParams }: ContactPageProps) {
             {/* Linkerkolom: intro & directe gegevens */}
             <div className="lg:col-span-5">
               <span className="inline-block rounded-full bg-[#FE5000]/10 px-3.5 py-1.5 text-xs font-bold tracking-wider text-[#FE5000] uppercase">
-                Laat van je horen
+                {m.contactPage.eyebrow}
               </span>
               <h1
                 id="contact-kop"
                 className="mt-4 text-4xl font-extrabold tracking-tight text-[#174734] sm:text-5xl"
               >
-                Contact
+                {m.contactPage.heading}
               </h1>
               <p className="mt-4 text-base leading-relaxed text-[#55615C] sm:text-lg">
-                Heb je een vraag aan onze fractie, een idee voor je dorp of wijk of wil je
-                eens kennismaken met Democratisch Zaanstad? Vul het formulier in — wij
-                reageren altijd persoonlijk.
+                {m.contactPage.intro}
               </p>
 
               <div className="mt-8 space-y-4 rounded-3xl bg-[#F6F3EE] p-6 sm:p-7">
@@ -60,7 +91,7 @@ export default async function ContactPage({ searchParams }: ContactPageProps) {
                   </span>
                   <div>
                     <p className="text-xs font-bold tracking-wider text-[#55615C] uppercase">
-                      E-mailadres
+                      {m.contactPage.emailLabel}
                     </p>
                     <a
                       href={`mailto:${settings.email}`}
@@ -77,7 +108,7 @@ export default async function ContactPage({ searchParams }: ContactPageProps) {
                   </span>
                   <div>
                     <p className="text-xs font-bold tracking-wider text-[#55615C] uppercase">
-                      Post- &amp; bezoekadres
+                      {m.contactPage.addressLabel}
                     </p>
                     <p className="mt-0.5 text-sm font-semibold text-[#1A2420]">
                       {settings.postbus}
@@ -92,7 +123,7 @@ export default async function ContactPage({ searchParams }: ContactPageProps) {
                   </span>
                   <div>
                     <p className="text-xs font-bold tracking-wider text-[#55615C] uppercase">
-                      Direct via WhatsApp
+                      {m.contactPage.whatsappLabel}
                     </p>
                     <a
                       href={settings.socials.whatsappNummer || "https://wa.me/31612345678"}
@@ -100,7 +131,7 @@ export default async function ContactPage({ searchParams }: ContactPageProps) {
                       rel="noopener noreferrer"
                       className="mt-0.5 block text-sm font-bold text-[#174734] underline decoration-[#FE5000] underline-offset-4 hover:text-[#FE5000]"
                     >
-                      Stuur een WhatsApp-bericht
+                      {m.contactPage.whatsappCta}
                     </a>
                   </div>
                 </div>
@@ -110,11 +141,12 @@ export default async function ContactPage({ searchParams }: ContactPageProps) {
             {/* Rechterkolom: Contactformulier */}
             <div className="lg:col-span-7">
               <ContactForm
-                status={params.status}
-                fout={params.fout}
-                naam={params.naam}
-                aan={params.aan}
-                modus={params.modus}
+                status={sp.status}
+                fout={sp.fout}
+                naam={sp.naam}
+                aan={sp.aan}
+                modus={sp.modus}
+                locale={locale}
               />
             </div>
           </div>
@@ -133,15 +165,16 @@ export default async function ContactPage({ searchParams }: ContactPageProps) {
               id="faq-kop"
               className="text-3xl font-extrabold tracking-tight text-[#174734] sm:text-4xl"
             >
-              Veel gestelde vragen
+              {m.contactPage.faqHeading}
             </h2>
             <p className="mt-3 text-base text-[#55615C]">
-              Antwoorden op de meest gestelde vragen over onze partij, wijkspreekuren en
-              lidmaatschap.
+              {m.contactPage.faqIntro}
             </p>
           </div>
 
-          <div className="mt-10">
+          {faqHasFallback && <FallbackNotice className="mt-8" />}
+
+          <div className="mt-8">
             <FaqAccordion items={faqItems} />
           </div>
         </div>

@@ -1,15 +1,19 @@
 import React from "react";
 import { Check, MapPin, Quote } from "lucide-react";
 import type { Standpunt, WijkStandpunt } from "@/types/content";
+import type { Locale } from "@/i18n/config";
+import { getMessages } from "@/i18n/messages";
+import { FallbackNotice } from "./FallbackNotice";
 
 interface StandpuntenClientProps {
   standpunten: Standpunt[];
   wijken: WijkStandpunt[];
   initialThema?: string;
   initialWijk?: string;
+  locale?: Locale;
 }
 
-const DEFAULT_QUOTES: Record<string, string> = {
+const DEFAULT_QUOTES_NL: Record<string, string> = {
   "wonen-en-erfpacht":
     "Wonen gaat niet alleen over stenen, maar over een zeker en betaalbaar thuis in jouw eigen buurt.",
   "veiligheid-en-handhaving":
@@ -34,6 +38,31 @@ const DEFAULT_QUOTES: Record<string, string> = {
     "Vertrouwen groeit als de gemeente zuinig omgaat met jouw geld en jouw ideeën zichtbaar serieus neemt.",
 };
 
+const DEFAULT_QUOTES_EN: Record<string, string> = {
+  "wonen-en-erfpacht":
+    "Housing is not just about bricks and mortar, but about a secure and affordable home in your own neighbourhood.",
+  "veiligheid-en-handhaving":
+    "Safety is the foundation of your freedom and requires visible enforcement officers who act firmly and fairly.",
+  "zorg-en-jeugd":
+    "Care should be close by and people-focused, so every child and resident receives timely support.",
+  "verkeer-en-parkeren":
+    "We choose achievable steps and safe streets over grand promises that never materialise.",
+  "economie-en-ondernemen":
+    "Local entrepreneurs deserve a reliable municipality that thinks along and provides space, accessibility and less red tape.",
+  "afval-en-openbare-ruimte":
+    "A clean, well-maintained and accessible neighbourhood is not a luxury, but the basis of good living.",
+  "natuur-landbouw-en-energie":
+    "We keep Zaanstad green and liveable by supporting farmers and keeping the energy transition affordable.",
+  "cultuur-erfgoed-en-toerisme":
+    "Culture and tourism exist first and foremost to keep Zaanstad vibrant and strong.",
+  "sport-verenigingen-en-recreatie":
+    "Volunteers and clubs are the beating heart of our villages and neighbourhoods and deserve support instead of paperwork.",
+  "asiel-en-opvang":
+    "Solidarity only works when reception is humane and matches what Zaanstad and its neighbourhoods can sustain.",
+  "bestuur-financien-en-inspraak":
+    "Trust grows when the municipality spends your money carefully and visibly takes your ideas seriously.",
+};
+
 function toSafeId(raw: string): string {
   return raw.replace(/[^a-zA-Z0-9_-]/g, "-");
 }
@@ -43,7 +72,11 @@ export function StandpuntenClient({
   wijken,
   initialThema,
   initialWijk,
+  locale = "nl",
 }: StandpuntenClientProps) {
+  const m = getMessages(locale);
+  const defaultQuotes = locale === "en" ? DEFAULT_QUOTES_EN : DEFAULT_QUOTES_NL;
+
   const defaultThemaSlug =
     initialThema && standpunten.some((s) => s.slug === initialThema)
       ? initialThema
@@ -113,7 +146,7 @@ export function StandpuntenClient({
             id="standpunten-tabs-kop"
             className="text-center text-3xl font-normal tracking-tight text-[#1A2420] sm:text-4xl lg:text-[42px]"
           >
-            Onze standpunten:
+            {m.standpuntenPage.positionsHeading}
           </h2>
 
           <div className="mt-12 grid grid-cols-1 items-start gap-10 lg:grid-cols-12 lg:gap-12">
@@ -121,7 +154,7 @@ export function StandpuntenClient({
             <div className="lg:col-span-4">
               <div
                 role="tablist"
-                aria-label="Standpunten per thema"
+                aria-label={m.standpuntenPage.tablistAria}
                 className="flex flex-col gap-1.5"
               >
                 {standpunten.map((item) => {
@@ -142,11 +175,11 @@ export function StandpuntenClient({
               <div className="mt-8 hidden justify-center lg:flex" aria-hidden="true">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src="/images/logo-dz-official.png"
+                  src="/images/logo-dz-official.png?v=2"
                   alt=""
-                  width={136}
-                  height={120}
-                  className="h-auto w-[136px] object-contain opacity-95 drop-shadow-[0_4px_10px_rgba(23,71,52,0.12)]"
+                  width={156}
+                  height={142}
+                  className="h-auto w-[156px] object-contain opacity-95"
                 />
               </div>
             </div>
@@ -157,8 +190,8 @@ export function StandpuntenClient({
                 const safe = toSafeId(item.slug);
                 const quoteText =
                   item.quote ||
-                  DEFAULT_QUOTES[item.slug] ||
-                  "Gewoon gezond verstand: luisteren naar Zaankanters en doen wat echt werkt in onze wijken en dorpen.";
+                  defaultQuotes[item.slug] ||
+                  m.standpuntenPage.defaultQuote;
 
                 return (
                   <article
@@ -166,6 +199,10 @@ export function StandpuntenClient({
                     data-thema={safe}
                     className="dz-thema-panel space-y-6"
                   >
+                    {locale === "en" && item.isFallbackToDutch && (
+                      <FallbackNotice />
+                    )}
+
                     <div>
                       <h3 className="text-2xl font-extrabold tracking-tight text-[#1A2420] sm:text-3xl">
                         {item.thema}
@@ -178,7 +215,7 @@ export function StandpuntenClient({
                     {/* Uitgebreide tekst met heldere subkop */}
                     <div className="space-y-4">
                       <h4 className="text-xl font-bold text-[#174734]">
-                        Onze koers voor Zaanstad
+                        {m.standpuntenPage.courseHeading}
                       </h4>
                       <div className="space-y-4 text-[15.5px] leading-relaxed text-[#2C3531]">
                         {item.uitgebreideTekst.map((paragraaf, i) => (
@@ -191,7 +228,7 @@ export function StandpuntenClient({
                     {item.kernpunten.length > 0 && (
                       <div className="pt-1">
                         <h4 className="text-xl font-bold text-[#174734]">
-                          Concreet in de praktijk
+                          {m.standpuntenPage.actionPointsHeading}
                         </h4>
                         <ul className="mt-3.5 space-y-2.5">
                           {item.kernpunten.map((punt) => (
@@ -211,7 +248,7 @@ export function StandpuntenClient({
                       </div>
                     )}
 
-                    {/* Lichtbeige quote-blok onderaan zoals in het voorbeeld */}
+                    {/* Lichtbeige quote-blok onderaan */}
                     <blockquote className="mt-6 flex items-start gap-4 rounded-xl bg-[#EFECE7] px-6 py-5">
                       <Quote
                         className="mt-0.5 h-8 w-8 shrink-0 text-[#FE5000]"
@@ -254,17 +291,16 @@ export function StandpuntenClient({
           <div className="max-w-2xl">
             <div className="inline-flex items-center gap-2 text-sm font-bold text-[#FE5000]">
               <MapPin className="h-4 w-4" aria-hidden="true" />
-              <span>Dichtbij in alle dorpen en wijken</span>
+              <span>{m.standpuntenPage.placesEyebrow}</span>
             </div>
             <h2
               id="wijkstandpunten-kop"
               className="mt-2 text-3xl font-extrabold tracking-tight text-[#174734] sm:text-4xl"
             >
-              Standpunten per plaats
+              {m.standpuntenPage.placesHeading}
             </h2>
             <p className="mt-2.5 text-base text-[#55615C]">
-              Elke plaats in Zaanstad heeft een eigen karakter en eigen uitdagingen. Selecteer
-              een dorp of Zaandam voor onze lokale inzet.
+              {m.standpuntenPage.placesIntro}
             </p>
           </div>
 
@@ -291,6 +327,9 @@ export function StandpuntenClient({
                 data-kern={safe}
                 className="dz-kern-panel mt-8 rounded-3xl border border-black/5 bg-[#F6F3EE] p-7 sm:p-10"
               >
+                {locale === "en" && w.isFallbackToDutch && (
+                  <FallbackNotice className="mb-5" />
+                )}
                 <h3 className="text-2xl font-extrabold text-[#174734]">
                   {w.wijk}
                 </h3>

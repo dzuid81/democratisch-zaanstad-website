@@ -2,38 +2,61 @@ import React from "react";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { notFound } from "next/navigation";
 import { Check, ChevronRight } from "lucide-react";
 import { NieuwsGridClient } from "@/components/NieuwsGridClient";
-import { mockNieuwsWaarden } from "@/data/mockData";
+import {
+  getAlternateLanguages,
+  isLocale,
+  localizePath,
+  type Locale,
+} from "@/i18n/config";
+import { getMessages } from "@/i18n/messages";
 import { getNieuwsberichten } from "@/sanity/lib/fetch";
 
-export const metadata: Metadata = {
-  title: "Nieuws",
-  description:
-    "Lees het laatste nieuws, raadsinitiatieven en wijkbezoeken van Democratisch Zaanstad.",
-};
+interface PageProps {
+  params: Promise<{ locale: string }>;
+}
 
-export default async function NieuwsPage() {
-  const nieuws = await getNieuwsberichten();
+export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+  const { locale: raw } = await params;
+  const locale: Locale = isLocale(raw) ? raw : "nl";
+  const m = getMessages(locale);
+
+  return {
+    title: m.nieuwsPage.metaTitle,
+    description: m.nieuwsPage.metaDescription,
+    alternates: {
+      canonical: localizePath("/nieuws", locale),
+      ...getAlternateLanguages("/nieuws"),
+    },
+  };
+}
+
+export default async function NieuwsPage({ params }: PageProps) {
+  const { locale } = await params;
+  if (!isLocale(locale)) notFound();
+
+  const m = getMessages(locale);
+  const nieuws = await getNieuwsberichten(locale);
 
   return (
     <div className="pt-[82px] sm:pt-[104px]">
-      {/* Bovenste sectie: Titel + 4-koloms nieuwsraster met oranje paginering */}
+      {/* Bovenste sectie: Titel + 4-koloms nieuwsraster met paginering */}
       <section aria-labelledby="nieuws-overzicht-kop" className="bg-white py-14 sm:py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="max-w-2xl">
             <span className="inline-block rounded-full bg-[#FE5000]/10 px-3.5 py-1.5 text-xs font-bold tracking-wider text-[#FE5000] uppercase">
-              Actueel uit Zaanstad
+              {m.nieuwsPage.eyebrow}
             </span>
             <h1
               id="nieuws-overzicht-kop"
               className="mt-4 text-4xl font-extrabold tracking-tight text-[#174734] sm:text-5xl"
             >
-              Nieuws
+              {m.nieuwsPage.heading}
             </h1>
             <p className="mt-3 text-base leading-relaxed text-[#55615C] sm:text-lg">
-              Volg onze voorstellen in de gemeenteraad, werkbezoeken door alle Zaanse wijken
-              en reacties op lokale ontwikkelingen.
+              {m.nieuwsPage.intro}
             </p>
           </div>
 
@@ -56,11 +79,11 @@ export default async function NieuwsPage() {
                 id="nieuws-waarden-kop"
                 className="text-3xl font-extrabold tracking-tight text-[#174734] sm:text-4xl"
               >
-                Ons nieuws laat zien dat wij staan voor:
+                {m.nieuwsPage.valuesHeading}
               </h2>
 
               <ul className="mt-7 grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2">
-                {mockNieuwsWaarden.map((waarde) => (
+                {m.nieuwsPage.values.map((waarde) => (
                   <li key={waarde} className="flex items-start gap-3">
                     <span
                       className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#FE5000] text-white shadow-xs"
@@ -77,10 +100,10 @@ export default async function NieuwsPage() {
 
               <div className="mt-9">
                 <Link
-                  href="/standpunten"
+                  href={localizePath("/standpunten", locale)}
                   className="inline-flex items-center gap-2 rounded-xl bg-[#174734] px-7 py-4 text-base font-bold text-white shadow-sm transition hover:bg-[#0F3325] hover:shadow-md"
                 >
-                  <span>Bekijk onze standpunten</span>
+                  <span>{m.nieuwsPage.valuesCta}</span>
                   <ChevronRight className="h-5 w-5 text-[#FE5000]" aria-hidden="true" />
                 </Link>
               </div>
@@ -91,7 +114,11 @@ export default async function NieuwsPage() {
               <div className="relative aspect-[4/3] w-[84%] overflow-hidden rounded-3xl bg-white shadow-lg ring-4 ring-white">
                 <Image
                   src="/images/zaanstad-raadzaal.jpg"
-                  alt="Leden van Democratisch Zaanstad in overleg met inwoners"
+                  alt={
+                    locale === "en"
+                      ? "Members of Democratisch Zaanstad in discussion with residents"
+                      : "Leden van Democratisch Zaanstad in overleg met inwoners"
+                  }
                   fill
                   sizes="(max-width: 1024px) 80vw, 420px"
                   className="object-cover"
@@ -100,7 +127,11 @@ export default async function NieuwsPage() {
               <div className="relative -mt-20 ml-auto aspect-[4/3] w-[72%] overflow-hidden rounded-3xl bg-white shadow-xl ring-4 ring-[#F6F3EE]">
                 <Image
                   src="/images/zaandam-centrum.jpg"
-                  alt="Zaanstad centrum met gracht en Zaanse gevels"
+                  alt={
+                    locale === "en"
+                      ? "Zaandam town centre with canal and traditional Zaanstad facades"
+                      : "Zaanstad centrum met gracht en Zaanse gevels"
+                  }
                   fill
                   sizes="(max-width: 1024px) 68vw, 360px"
                   className="object-cover"

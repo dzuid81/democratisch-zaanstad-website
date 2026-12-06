@@ -6,12 +6,17 @@ import Link from "next/link";
 import { ArrowRight, ChevronLeft, ChevronRight, Mail } from "lucide-react";
 import type { Lid } from "@/types/content";
 import { getRoleBadgeStyle } from "@/lib/format";
+import { localizePath } from "@/i18n/config";
+import { useLocale, useMessages } from "@/i18n/LocaleContext";
+import { translateRole } from "@/i18n/messages";
 
 interface MemberCarouselProps {
   leden: Lid[];
 }
 
 export function MemberCarousel({ leden }: MemberCarouselProps) {
+  const locale = useLocale();
+  const m = useMessages();
   const scrollRef = useRef<HTMLDivElement>(null);
   const [progress, setProgress] = useState(25);
   const [canPrev, setCanPrev] = useState(false);
@@ -58,10 +63,10 @@ export function MemberCarousel({ leden }: MemberCarouselProps) {
               id="leden-carrousel-kop"
               className="text-3xl font-extrabold tracking-tight text-[#174734] sm:text-4xl"
             >
-              Ontmoet onze mensen
+              {m.membersCarousel.heading}
             </h2>
             <p className="mt-2 text-base text-[#55615C]">
-              Betrokken Zaankanters uit diverse dorpen en wijken die zich dagelijks voor je inzetten.
+              {m.membersCarousel.subheading}
             </p>
           </div>
 
@@ -70,7 +75,7 @@ export function MemberCarousel({ leden }: MemberCarouselProps) {
               type="button"
               onClick={() => scrollByCards(-1)}
               disabled={!canPrev}
-              aria-label="Vorige leden"
+              aria-label={m.membersCarousel.prevAria}
               className="flex h-10 w-10 items-center justify-center rounded-full border border-black/15 bg-white text-[#174734] transition hover:border-[#174734] hover:bg-[#174734] hover:text-white disabled:cursor-not-allowed disabled:opacity-35"
             >
               <ChevronLeft className="h-5 w-5" aria-hidden="true" />
@@ -79,7 +84,7 @@ export function MemberCarousel({ leden }: MemberCarouselProps) {
               type="button"
               onClick={() => scrollByCards(1)}
               disabled={!canNext}
-              aria-label="Volgende leden"
+              aria-label={m.membersCarousel.nextAria}
               className="flex h-10 w-10 items-center justify-center rounded-full border border-black/15 bg-white text-[#174734] transition hover:border-[#174734] hover:bg-[#174734] hover:text-white disabled:cursor-not-allowed disabled:opacity-35"
             >
               <ChevronRight className="h-5 w-5" aria-hidden="true" />
@@ -93,7 +98,7 @@ export function MemberCarousel({ leden }: MemberCarouselProps) {
           onScroll={updateProgress}
           className="no-scrollbar mt-9 flex snap-x snap-mandatory gap-6 overflow-x-auto pb-2"
           tabIndex={0}
-          aria-label="Leden carrousel"
+          aria-label={m.membersCarousel.carouselAria}
         >
           {leden.map((lid) => (
             <article
@@ -101,12 +106,12 @@ export function MemberCarousel({ leden }: MemberCarouselProps) {
               className="group flex w-[265px] shrink-0 snap-start flex-col overflow-hidden rounded-2xl bg-white shadow-xs ring-1 ring-black/5 transition hover:shadow-md sm:w-[285px]"
             >
               <Link
-                href={`/onze-mensen/${lid.slug}`}
+                href={localizePath(`/onze-mensen/${lid.slug}`, locale)}
                 className="relative aspect-[3/4] w-full overflow-hidden bg-gradient-to-b from-[#EDE8E0] to-[#DFD8CC]"
               >
                 <Image
                   src={lid.portretfoto}
-                  alt={`Portret van ${lid.naam}`}
+                  alt={`${m.membersCarousel.portraitAlt} ${lid.naam}`}
                   fill
                   sizes="(max-width: 640px) 265px, 285px"
                   className="object-cover object-bottom transition-transform duration-500 ease-out group-hover:scale-105"
@@ -120,7 +125,7 @@ export function MemberCarousel({ leden }: MemberCarouselProps) {
                         label
                       )}`}
                     >
-                      {label}
+                      {translateRole(label, locale)}
                     </span>
                   ))}
                 </div>
@@ -128,7 +133,7 @@ export function MemberCarousel({ leden }: MemberCarouselProps) {
 
               <div className="flex flex-1 flex-col justify-between p-5">
                 <div>
-                  <Link href={`/onze-mensen/${lid.slug}`}>
+                  <Link href={localizePath(`/onze-mensen/${lid.slug}`, locale)}>
                     <h3 className="text-lg font-extrabold text-[#1A2420] transition-colors group-hover:text-[#FE5000]">
                       {lid.naam}
                     </h3>
@@ -163,10 +168,10 @@ export function MemberCarousel({ leden }: MemberCarouselProps) {
           </div>
 
           <Link
-            href="/onze-mensen"
+            href={localizePath("/onze-mensen", locale)}
             className="group inline-flex items-center gap-2 self-end text-base font-bold text-[#174734] transition hover:text-[#FE5000] sm:self-auto"
           >
-            <span>Even voorstellen</span>
+            <span>{m.membersCarousel.meetTeam}</span>
             <ArrowRight
               className="h-5 w-5 transition-transform group-hover:translate-x-1"
               aria-hidden="true"

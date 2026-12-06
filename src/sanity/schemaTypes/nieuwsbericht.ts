@@ -7,6 +7,7 @@ export const nieuwsberichtType = defineType({
   groups: [
     { name: "inhoud", title: "Artikel & Tekst", default: true },
     { name: "media", title: "Foto & Publicatiegegevens" },
+    { name: "engels", title: "Engels (automatisch)" },
   ],
   fields: [
     defineField({
@@ -151,6 +152,90 @@ export const nieuwsberichtType = defineType({
       type: "string",
       group: "media",
       initialValue: "Fractie Democratisch Zaanstad",
+    }),
+    defineField({
+      name: "titel_en",
+      title: "Title (EN)",
+      type: "string",
+      group: "engels",
+    }),
+    defineField({
+      name: "samenvatting_en",
+      title: "Summary (EN)",
+      type: "text",
+      rows: 3,
+      group: "engels",
+    }),
+    defineField({
+      name: "afbeeldingAlt_en",
+      title: "Featured image alt text (EN)",
+      type: "string",
+      group: "engels",
+    }),
+    defineField({
+      name: "inhoud_en",
+      title: "Full content (EN)",
+      type: "array",
+      group: "engels",
+      of: [
+        {
+          type: "block",
+          styles: [
+            { title: "Normaal", value: "normal" },
+            { title: "Tussenkop (H2)", value: "h2" },
+            { title: "Subkop (H3)", value: "h3" },
+            { title: "Citaat", value: "blockquote" },
+          ],
+          marks: {
+            decorators: [
+              { title: "Vet", value: "strong" },
+              { title: "Cursief", value: "em" },
+            ],
+            annotations: [
+              {
+                name: "link",
+                type: "object",
+                title: "Link",
+                fields: [
+                  {
+                    name: "href",
+                    type: "url",
+                    title: "URL",
+                    validation: (rule) =>
+                      rule.uri({
+                        allowRelative: true,
+                        scheme: ["http", "https", "mailto", "tel"],
+                      }),
+                  },
+                ],
+              },
+            ],
+          },
+        },
+        {
+          type: "image",
+          title: "Image in article",
+          options: { hotspot: true },
+          fields: [
+            defineField({ name: "alt", title: "Alt text (EN)", type: "string" }),
+            defineField({ name: "bijschrift", title: "Caption (EN)", type: "string" }),
+          ],
+        },
+      ],
+    }),
+    defineField({
+      name: "nlSourceHash",
+      title: "Vertaal-hash (automatisch)",
+      type: "string",
+      group: "engels",
+      readOnly: true,
+    }),
+    defineField({
+      name: "enTranslatedAt",
+      title: "Laatst vertaald op",
+      type: "datetime",
+      group: "engels",
+      readOnly: true,
     }),
   ],
   orderings: [

@@ -280,14 +280,13 @@ export function DashboardTool() {
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src="/images/logo-dz-official.png"
+              src="/images/logo-dz-official.png?v=2"
               alt="Democratisch Zaanstad"
               style={{
-                height: "64px",
+                height: "70px",
                 width: "auto",
                 display: "block",
                 flexShrink: 0,
-                filter: "drop-shadow(0 4px 10px rgba(23, 71, 52, 0.12))",
               }}
             />
             <div>

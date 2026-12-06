@@ -8,6 +8,9 @@ interface LanguageToggleProps {
   value: SiteLanguage;
   onChange: (lang: SiteLanguage) => void;
   className?: string;
+  ariaLabel?: string;
+  nlLabel?: string;
+  enLabel?: string;
 }
 
 function FlagNL({ className = "h-5 w-5" }: { className?: string }) {
@@ -87,20 +90,23 @@ function FlagUK({ className = "h-5 w-5" }: { className?: string }) {
 }
 
 /**
- * Slanke, op wit geblende visuele taalschakelaar (NL / EN) met ronde vlaggen.
- * Klaar om later op meertalige routes aan te sluiten.
+ * Slanke, op wit geblende taalschakelaar (NL / EN) met ronde vlaggen.
+ * Schakelt 1-op-1 tussen de Nederlandse root-URL en de /en/-variant.
  */
 export function LanguageToggle({
   value,
   onChange,
   className = "",
+  ariaLabel = "Taalkeuze",
+  nlLabel = "Nederlands",
+  enLabel = "English",
 }: LanguageToggleProps) {
   const isEn = value === "en";
 
   return (
     <div
       role="group"
-      aria-label="Taalkeuze"
+      aria-label={ariaLabel}
       className={`relative inline-flex h-9 w-[70px] shrink-0 items-center gap-[6px] rounded-full border border-[#E4DED5] bg-[#F4F7F5] p-[3px] transition-colors hover:border-[#CFC7BB] lg:h-10 lg:w-[78px] ${className}`}
     >
       {/* Schuivende witte knop achter de actieve vlag */}
@@ -114,9 +120,9 @@ export function LanguageToggle({
       <button
         type="button"
         onClick={() => onChange("nl")}
-        aria-label="Nederlands"
+        aria-label={nlLabel}
         aria-pressed={!isEn}
-        title="Nederlands"
+        title={nlLabel}
         className="group/btn relative z-10 flex h-7 w-7 cursor-pointer items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FE5000] lg:h-8 lg:w-8"
       >
         <FlagNL
@@ -131,9 +137,9 @@ export function LanguageToggle({
       <button
         type="button"
         onClick={() => onChange("en")}
-        aria-label="English"
+        aria-label={enLabel}
         aria-pressed={isEn}
-        title="English"
+        title={enLabel}
         className="group/btn relative z-10 flex h-7 w-7 cursor-pointer items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FE5000] lg:h-8 lg:w-8"
       >
         <FlagUK

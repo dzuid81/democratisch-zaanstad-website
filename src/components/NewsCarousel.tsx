@@ -5,13 +5,18 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
 import type { Nieuwsbericht } from "@/types/content";
-import { formatDutchDate, getCategoryColor } from "@/lib/format";
+import { formatDate, getCategoryColor } from "@/lib/format";
+import { localizePath } from "@/i18n/config";
+import { useLocale, useMessages } from "@/i18n/LocaleContext";
+import { translateCategory } from "@/i18n/messages";
 
 interface NewsCarouselProps {
   items: Nieuwsbericht[];
 }
 
 export function NewsCarousel({ items }: NewsCarouselProps) {
+  const locale = useLocale();
+  const m = useMessages();
   const scrollRef = useRef<HTMLDivElement>(null);
   const [progress, setProgress] = useState(25);
   const [canPrev, setCanPrev] = useState(false);
@@ -60,7 +65,7 @@ export function NewsCarousel({ items }: NewsCarouselProps) {
               id="nieuws-carrousel-kop"
               className="text-3xl font-extrabold tracking-tight text-[#174734] sm:text-4xl"
             >
-              Nieuws
+              {m.newsCarousel.heading}
             </h2>
           </div>
 
@@ -69,7 +74,7 @@ export function NewsCarousel({ items }: NewsCarouselProps) {
               type="button"
               onClick={() => scrollByCards(-1)}
               disabled={!canPrev}
-              aria-label="Vorige nieuwsberichten"
+              aria-label={m.newsCarousel.prevAria}
               className="flex h-10 w-10 items-center justify-center rounded-full border border-black/15 text-[#174734] transition hover:border-[#174734] hover:bg-[#174734] hover:text-white disabled:cursor-not-allowed disabled:opacity-35"
             >
               <ChevronLeft className="h-5 w-5" aria-hidden="true" />
@@ -78,7 +83,7 @@ export function NewsCarousel({ items }: NewsCarouselProps) {
               type="button"
               onClick={() => scrollByCards(1)}
               disabled={!canNext}
-              aria-label="Volgende nieuwsberichten"
+              aria-label={m.newsCarousel.nextAria}
               className="flex h-10 w-10 items-center justify-center rounded-full border border-black/15 text-[#174734] transition hover:border-[#174734] hover:bg-[#174734] hover:text-white disabled:cursor-not-allowed disabled:opacity-35"
             >
               <ChevronRight className="h-5 w-5" aria-hidden="true" />
@@ -92,14 +97,17 @@ export function NewsCarousel({ items }: NewsCarouselProps) {
           onScroll={updateProgress}
           className="no-scrollbar mt-8 flex snap-x snap-mandatory gap-6 overflow-x-auto pb-2"
           tabIndex={0}
-          aria-label="Nieuwsberichten carrousel"
+          aria-label={m.newsCarousel.carouselAria}
         >
           {items.slice(0, 8).map((item) => (
             <article
               key={item._id}
               className="group w-[275px] shrink-0 snap-start sm:w-[300px] lg:w-[310px]"
             >
-              <Link href={`/nieuws/${item.slug}`} className="block focus-visible:rounded-2xl">
+              <Link
+                href={localizePath(`/nieuws/${item.slug}`, locale)}
+                className="block focus-visible:rounded-2xl"
+              >
                 <div className="relative aspect-square w-full overflow-hidden rounded-2xl bg-[#F6F3EE] shadow-xs ring-1 ring-black/5">
                   <Image
                     src={item.afbeelding}
@@ -114,7 +122,7 @@ export function NewsCarousel({ items }: NewsCarouselProps) {
                       item.categorie
                     )}`}
                   >
-                    {item.categorie}
+                    {translateCategory(item.categorie, locale)}
                   </span>
                 </div>
 
@@ -126,7 +134,7 @@ export function NewsCarousel({ items }: NewsCarouselProps) {
                     dateTime={item.datum}
                     className="mt-2 block text-sm font-medium text-[#55615C]"
                   >
-                    {formatDutchDate(item.datum)}
+                    {formatDate(item.datum, locale)}
                   </time>
                 </div>
               </Link>
@@ -147,10 +155,10 @@ export function NewsCarousel({ items }: NewsCarouselProps) {
           </div>
 
           <Link
-            href="/nieuws"
+            href={localizePath("/nieuws", locale)}
             className="group inline-flex items-center gap-2 self-end text-base font-bold text-[#174734] transition hover:text-[#FE5000] sm:self-auto"
           >
-            <span>Meer nieuws</span>
+            <span>{m.newsCarousel.moreNews}</span>
             <ArrowRight
               className="h-5 w-5 transition-transform group-hover:translate-x-1"
               aria-hidden="true"

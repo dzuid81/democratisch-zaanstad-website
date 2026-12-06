@@ -1,9 +1,11 @@
 import React from "react";
+import { notFound } from "next/navigation";
 import { Hero } from "@/components/Hero";
 import { MemberCarousel } from "@/components/MemberCarousel";
 import { NewsCarousel } from "@/components/NewsCarousel";
 import { PrioritiesGrid } from "@/components/PrioritiesGrid";
 import { SocialWhatsAppSection } from "@/components/SocialWhatsAppSection";
+import { isLocale } from "@/i18n/config";
 import {
   getLeden,
   getNieuwsberichten,
@@ -11,12 +13,19 @@ import {
   getStandpunten,
 } from "@/sanity/lib/fetch";
 
-export default async function HomePage() {
+interface HomePageProps {
+  params: Promise<{ locale: string }>;
+}
+
+export default async function HomePage({ params }: HomePageProps) {
+  const { locale } = await params;
+  if (!isLocale(locale)) notFound();
+
   const [settings, nieuws, standpunten, leden] = await Promise.all([
-    getSiteInstellingen(),
-    getNieuwsberichten(),
-    getStandpunten(),
-    getLeden(),
+    getSiteInstellingen(locale),
+    getNieuwsberichten(locale),
+    getStandpunten(locale),
+    getLeden(locale),
   ]);
 
   return (

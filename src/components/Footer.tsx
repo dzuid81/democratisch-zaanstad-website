@@ -2,24 +2,43 @@ import React from "react";
 import Link from "next/link";
 import { Mail, MapPin } from "lucide-react";
 import type { SiteInstellingen } from "@/types/content";
+import { localizePath, type Locale } from "@/i18n/config";
+import { getMessages } from "@/i18n/messages";
 
 interface FooterProps {
   settings: SiteInstellingen;
+  locale: Locale;
 }
 
-const LEGAL_LINKS = [
-  { label: "Statuten", href: "/juridisch/statuten" },
-  { label: "HHR", href: "/juridisch/hhr" },
-  { label: "Disclaimer", href: "/juridisch/disclaimer" },
-  { label: "Privacy Policy", href: "/juridisch/privacy-policy" },
-  { label: "Cookiebeleid", href: "/juridisch/cookiebeleid" },
-];
+export function Footer({ settings, locale }: FooterProps) {
+  const m = getMessages(locale);
+  const followPrefix =
+    locale === "en"
+      ? "Follow Democratisch Zaanstad on"
+      : "Volg Democratisch Zaanstad op";
 
-export function Footer({ settings }: FooterProps) {
+  const navLinks = [
+    { label: m.nav.home, href: "/" },
+    { label: m.nav.standpunten, href: "/standpunten" },
+    { label: m.nav.nieuws, href: "/nieuws" },
+    { label: m.nav.onzeMensen, href: "/onze-mensen" },
+    { label: m.nav.contact, href: "/contact" },
+    { label: m.nav.wordLid, href: "/word-lid" },
+    { label: m.nav.cmsBeheer, href: "/studio" },
+  ];
+
+  const legalLinks = [
+    { label: m.footer.legal.statuten, href: "/juridisch/statuten" },
+    { label: m.footer.legal.hhr, href: "/juridisch/hhr" },
+    { label: m.footer.legal.disclaimer, href: "/juridisch/disclaimer" },
+    { label: m.footer.legal.privacyPolicy, href: "/juridisch/privacy-policy" },
+    { label: m.footer.legal.cookiebeleid, href: "/juridisch/cookiebeleid" },
+  ];
+
   return (
     <footer className="bg-[#2B2B2B] text-white" aria-labelledby="footer-heading">
       <h2 id="footer-heading" className="sr-only">
-        Voettekst Democratisch Zaanstad
+        {m.footer.srHeading}
       </h2>
 
       <div className="mx-auto max-w-7xl px-4 pt-16 pb-10 sm:px-6 lg:px-8">
@@ -34,12 +53,12 @@ export function Footer({ settings }: FooterProps) {
             </span>
           </p>
 
-          <div className="flex items-center gap-2.5" aria-label="Volg Democratisch Zaanstad op sociale media">
+          <div className="flex items-center gap-2.5" aria-label={m.footer.socialAria}>
             <a
               href={settings.socials.x || "https://x.com/DZaanstad"}
               target="_blank"
               rel="noopener noreferrer"
-              aria-label="Volg Democratisch Zaanstad op X"
+              aria-label={`${followPrefix} X`}
               className="flex h-10 w-10 items-center justify-center rounded-lg bg-white/10 text-white transition hover:bg-[#FE5000]"
             >
               <svg className="h-4 w-4 fill-current" viewBox="0 0 24 24" aria-hidden="true">
@@ -50,7 +69,7 @@ export function Footer({ settings }: FooterProps) {
               href={settings.socials.facebook || "https://www.facebook.com/DemZaanstad/"}
               target="_blank"
               rel="noopener noreferrer"
-              aria-label="Volg Democratisch Zaanstad op Facebook"
+              aria-label={`${followPrefix} Facebook`}
               className="flex h-10 w-10 items-center justify-center rounded-lg bg-white/10 text-white transition hover:bg-[#FE5000]"
             >
               <svg className="h-4 w-4 fill-current" viewBox="0 0 24 24" aria-hidden="true">
@@ -61,7 +80,7 @@ export function Footer({ settings }: FooterProps) {
               href={settings.socials.instagram || "https://www.instagram.com/democratischzaanstad/"}
               target="_blank"
               rel="noopener noreferrer"
-              aria-label="Volg Democratisch Zaanstad op Instagram"
+              aria-label={`${followPrefix} Instagram`}
               className="flex h-10 w-10 items-center justify-center rounded-lg bg-white/10 text-white transition hover:bg-[#FE5000]"
             >
               <svg className="h-4 w-4 fill-current" viewBox="0 0 24 24" aria-hidden="true">
@@ -72,7 +91,7 @@ export function Footer({ settings }: FooterProps) {
               href={settings.socials.linkedin || "https://nl.linkedin.com/company/democratisch-zaanstad"}
               target="_blank"
               rel="noopener noreferrer"
-              aria-label="Volg Democratisch Zaanstad op LinkedIn"
+              aria-label={`${followPrefix} LinkedIn`}
               className="flex h-10 w-10 items-center justify-center rounded-lg bg-white/10 text-white transition hover:bg-[#FE5000]"
             >
               <svg className="h-4 w-4 fill-current" viewBox="0 0 24 24" aria-hidden="true">
@@ -83,7 +102,7 @@ export function Footer({ settings }: FooterProps) {
               href={settings.socials.youtube || "https://www.youtube.com/@democratischzaanstad6564"}
               target="_blank"
               rel="noopener noreferrer"
-              aria-label="Volg Democratisch Zaanstad op YouTube"
+              aria-label={`${followPrefix} YouTube`}
               className="flex h-10 w-10 items-center justify-center rounded-lg bg-white/10 text-white transition hover:bg-[#FE5000]"
             >
               <svg className="h-4 w-4 fill-current" viewBox="0 0 24 24" aria-hidden="true">
@@ -98,21 +117,13 @@ export function Footer({ settings }: FooterProps) {
           {/* Kolom 1: Navigatielinks */}
           <div>
             <h3 className="text-sm font-bold tracking-wider text-white/60 uppercase">
-              Navigatie
+              {m.footer.navHeading}
             </h3>
             <ul className="mt-4 space-y-2.5 text-[15px]">
-              {[
-                { label: "Home", href: "/" },
-                { label: "Standpunten", href: "/standpunten" },
-                { label: "Nieuws", href: "/nieuws" },
-                { label: "Onze mensen", href: "/onze-mensen" },
-                { label: "Contact", href: "/contact" },
-                { label: "Word lid", href: "/word-lid" },
-                { label: "CMS Beheer (Sanity)", href: "/studio" },
-              ].map((link) => (
+              {navLinks.map((link) => (
                 <li key={link.href}>
                   <Link
-                    href={link.href}
+                    href={localizePath(link.href, locale)}
                     className="inline-flex items-center text-white/85 transition hover:text-[#FE5000]"
                   >
                     {link.label}
@@ -124,24 +135,23 @@ export function Footer({ settings }: FooterProps) {
 
           {/* Kolom 2: Word ook gewoon lid! */}
           <div>
-            <h3 className="text-xl font-bold text-white">Word ook gewoon lid!</h3>
+            <h3 className="text-xl font-bold text-white">{m.footer.joinHeading}</h3>
             <p className="mt-3 text-[15px] leading-relaxed text-white/80">
-              Samen maken we Zaanstad veiliger, betaalbaarder en leefbaarder. Steun onze
-              lokale koers en denk mee over de toekomst van je dorp of wijk.
+              {m.footer.joinText}
             </p>
             <div className="mt-6">
               <Link
-                href="/word-lid"
+                href={localizePath("/word-lid", locale)}
                 className="inline-flex items-center justify-center rounded-lg border border-white/30 bg-white/5 px-6 py-3 text-sm font-bold text-white transition hover:border-[#FE5000] hover:bg-[#FE5000]"
               >
-                Word lid
+                {m.footer.joinCta}
               </Link>
             </div>
           </div>
 
           {/* Kolom 3: Contact */}
           <div>
-            <h3 className="text-xl font-bold text-white">Contact</h3>
+            <h3 className="text-xl font-bold text-white">{m.footer.contactHeading}</h3>
             <ul className="mt-3 space-y-2.5 text-[15px] text-white/80">
               <li className="flex items-start gap-2.5">
                 <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#FE5000]" aria-hidden="true" />
@@ -163,10 +173,10 @@ export function Footer({ settings }: FooterProps) {
             </ul>
             <div className="mt-6">
               <Link
-                href="/contact"
+                href={localizePath("/contact", locale)}
                 className="inline-flex items-center justify-center rounded-lg border border-white/30 bg-white/5 px-6 py-3 text-sm font-bold text-white transition hover:border-[#FE5000] hover:bg-[#FE5000]"
               >
-                Laat je horen
+                {m.footer.contactCta}
               </Link>
             </div>
           </div>
@@ -175,13 +185,13 @@ export function Footer({ settings }: FooterProps) {
         {/* Onderste balk: Copyright + juridische links */}
         <div className="flex flex-col items-center justify-between gap-4 border-t border-white/15 pt-6 text-xs text-white/60 sm:flex-row">
           <p>
-            © {new Date().getFullYear()} {settings.partijnaam}. Alle rechten voorbehouden.
+            © {new Date().getFullYear()} {settings.partijnaam}. {m.footer.rights}
           </p>
-          <nav aria-label="Juridische links" className="flex flex-wrap justify-center gap-x-5 gap-y-2">
-            {LEGAL_LINKS.map((link) => (
+          <nav aria-label={m.footer.legalNavAria} className="flex flex-wrap justify-center gap-x-5 gap-y-2">
+            {legalLinks.map((link) => (
               <Link
                 key={link.href}
-                href={link.href}
+                href={localizePath(link.href, locale)}
                 className="transition hover:text-white"
               >
                 {link.label}

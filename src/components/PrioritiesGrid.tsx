@@ -4,12 +4,16 @@ import React from "react";
 import Link from "next/link";
 import { ArrowRight, FileDown } from "lucide-react";
 import type { Standpunt } from "@/types/content";
+import { localizePath } from "@/i18n/config";
+import { useLocale, useMessages } from "@/i18n/LocaleContext";
 
 interface PrioritiesGridProps {
   standpunten: Standpunt[];
 }
 
 export function PrioritiesGrid({ standpunten }: PrioritiesGridProps) {
+  const locale = useLocale();
+  const m = useMessages();
   // Exact 11 prioriteiten-tegels + 12e tegel voor Verkiezingsprogramma (4x3 raster)
   const items = standpunten.slice(0, 11);
 
@@ -24,10 +28,10 @@ export function PrioritiesGrid({ standpunten }: PrioritiesGridProps) {
             id="prioriteiten-kop"
             className="text-3xl font-extrabold tracking-tight text-white sm:text-4xl"
           >
-            Gewoon Gezond Verstand
+            {m.priorities.heading}
           </h2>
           <p className="mt-3 text-lg font-medium text-white/85">
-            Dat betekent voor ons:
+            {m.priorities.subheading}
           </p>
         </div>
 
@@ -48,10 +52,10 @@ export function PrioritiesGrid({ standpunten }: PrioritiesGridProps) {
               </div>
               <div className="mt-5 pt-2">
                 <Link
-                  href={`/standpunten?thema=${item.slug}`}
+                  href={localizePath(`/standpunten?thema=${item.slug}`, locale)}
                   className="inline-flex items-center gap-1.5 text-sm font-bold text-white transition hover:text-[#FE5000]"
                 >
-                  <span>Lees verder</span>
+                  <span>{m.priorities.readMore}</span>
                   <ArrowRight
                     className="h-4 w-4 transition-transform group-hover:translate-x-1"
                     aria-hidden="true"
@@ -68,19 +72,18 @@ export function PrioritiesGrid({ standpunten }: PrioritiesGridProps) {
                 <FileDown className="h-5 w-5" aria-hidden="true" />
               </div>
               <h3 className="mt-4 text-xl font-extrabold tracking-tight text-[#174734]">
-                Verkiezingsprogramma
+                {m.priorities.manifestoTitle}
               </h3>
               <p className="mt-2 text-sm leading-relaxed text-[#55615C]">
-                Alle plannen van Democratisch Zaanstad overzichtelijk gebundeld om direct
-                te lezen of te downloaden.
+                {m.priorities.manifestoDescription}
               </p>
             </div>
             <div className="mt-5 pt-2">
               <Link
-                href="/standpunten#verkiezingsprogramma"
+                href={localizePath("/standpunten#verkiezingsprogramma", locale)}
                 className="inline-flex items-center gap-1.5 text-sm font-bold text-[#FE5000] transition hover:text-[#D94400]"
               >
-                <span>Bekijk programma</span>
+                <span>{m.priorities.manifestoCta}</span>
                 <ArrowRight
                   className="h-4 w-4 transition-transform group-hover:translate-x-1"
                   aria-hidden="true"

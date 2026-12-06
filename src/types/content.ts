@@ -20,6 +20,7 @@ export interface Nieuwsbericht {
   inhoud: string[]; // Paragraphs for fallback / simple rendering
   portableInhoud?: unknown[]; // Sanity PortableText blocks when connected
   auteur?: string;
+  isFallbackToDutch?: boolean;
 }
 
 export interface Standpunt {
@@ -31,6 +32,7 @@ export interface Standpunt {
   kernpunten: string[];
   quote?: string;
   volgorde: number;
+  isFallbackToDutch?: boolean;
 }
 
 export interface WijkStandpunt {
@@ -38,6 +40,7 @@ export interface WijkStandpunt {
   wijk: string;
   samenvatting: string;
   speerpunten: string[];
+  isFallbackToDutch?: boolean;
 }
 
 export type FunctieLabel =
@@ -68,6 +71,7 @@ export interface Lid {
   quote?: string;
   woonplaats?: string;
   volgorde: number;
+  isFallbackToDutch?: boolean;
 }
 
 export interface FaqItem {
@@ -75,6 +79,7 @@ export interface FaqItem {
   vraag: string;
   antwoord: string;
   volgorde: number;
+  isFallbackToDutch?: boolean;
 }
 
 export interface BannerContent {
@@ -96,4 +101,5 @@ export interface SiteInstellingen {
   socials: SocialLinks;
   linkerBanner: BannerContent;
   rechterBanner: BannerContent;
+  isFallbackToDutch?: boolean;
 }

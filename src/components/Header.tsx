@@ -2,9 +2,11 @@
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { Menu, Search, X } from "lucide-react";
 import type { Lid, Nieuwsbericht, Standpunt } from "@/types/content";
+import { localizePath, stripLocalePrefix } from "@/i18n/config";
+import { useLocale, useMessages } from "@/i18n/LocaleContext";
 import { Logo } from "./Logo";
 import { LanguageToggle, type SiteLanguage } from "./LanguageToggle";
 import { SearchOverlay } from "./SearchOverlay";
@@ -15,25 +17,42 @@ interface HeaderProps {
   leden: Lid[];
 }
 
-const NAV_ITEMS = [
-  { label: "Nieuws", href: "/nieuws" },
-  { label: "Standpunten", href: "/standpunten" },
-  { label: "Onze mensen", href: "/onze-mensen" },
-  { label: "Contact", href: "/contact" },
-];
-
 const SCROLL_DISTANCE = 140; // px scroll waarover het logo volledig in de balk schuift
 const MIN_SCALE = 0.54; // 134px -> ~72px desktop, 104px -> ~56px mobiel
 
 export function Header({ nieuws, standpunten, leden }: HeaderProps) {
   const pathname = usePathname();
+  const router = useRouter();
+  const locale = useLocale();
+  const messages = useMessages();
+
+  const cleanPathname = stripLocalePrefix(pathname);
+
+  const navItems = [
+    { label: messages.nav.nieuws, href: "/nieuws" },
+    { label: messages.nav.standpunten, href: "/standpunten" },
+    { label: messages.nav.onzeMensen, href: "/onze-mensen" },
+    { label: messages.nav.contact, href: "/contact" },
+  ];
 
   const [isScrolled, setIsScrolled] = useState(false);
   const [openMenuPath, setOpenMenuPath] = useState<string | null>(null);
   const [searchOpen, setSearchOpen] = useState(false);
-  const [language, setLanguage] = useState<SiteLanguage>("nl");
 
   const closeSearch = useCallback(() => setSearchOpen(false), []);
+
+  const handleLanguageChange = useCallback(
+    (nextLocale: SiteLanguage) => {
+      if (nextLocale === locale) return;
+      const search = typeof window !== "undefined" ? window.location.search : "";
+      const hash = typeof window !== "undefined" ? window.location.hash : "";
+      const target = localizePath(`${cleanPathname}${search}${hash}`, nextLocale);
+      setOpenMenuPath(null);
+      setSearchOpen(false);
+      router.push(target);
+    },
+    [cleanPathname, locale, router]
+  );
 
   const logoWrapperRef = useRef<HTMLDivElement>(null);
   const lastScrolledRef = useRef(false);
@@ -165,8 +184,8 @@ export function Header({ nieuws, standpunten, leden }: HeaderProps) {
         <div className="mx-auto flex h-full max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
           {/* Logo links: balkhoogte blijft stabiel; alleen het logo krimpt en schuift realtime vloeiend de menubalk in tijdens het scrollen */}
           <Link
-            href="/"
-            aria-label="Democratisch Zaanstad — Ga naar de homepage"
+            href={localizePath("/", locale)}
+            aria-label={messages.nav.logoAriaLabel}
             className="relative flex h-full shrink-0 items-center focus-visible:rounded-xl"
           >
             <div ref={logoWrapperRef} className="dz-scroll-logo relative z-10">
@@ -176,16 +195,17 @@ export function Header({ nieuws, standpunten, leden }: HeaderProps) {
 
           {/* Tablet, preview & desktop (>= 640px): alle menu-onderdelen direct naast elkaar op 1 rij */}
           <nav
-            aria-label="Hoofdnavigatie"
+            aria-label={messages.nav.mainNavLabel}
             className="hidden items-center gap-0.5 sm:flex md:gap-1.5 lg:gap-2"
           >
-            {NAV_ITEMS.map((item) => {
+            {navItems.map((item) => {
               const isActive =
-                pathname === item.href || pathname.startsWith(`${item.href}/`);
+                cleanPathname === item.href ||
+                cleanPathname.startsWith(`${item.href}/`);
               return (
                 <Link
                   key={item.href}
-                  href={item.href}
+                  href={localizePath(item.href, locale)}
                   aria-current={isActive ? "page" : undefined}
                   className={`relative rounded-lg px-2 py-2 text-sm font-semibold whitespace-nowrap transition-colors md:px-3 lg:px-3.5 lg:text-[15px] ${
                     isActive
@@ -204,24 +224,16 @@ export function Header({ nieuws, standpunten, leden }: HeaderProps) {
               );
             })}
 
-            {/* Word lid: primair groen (#174734), bij hover secundair oranje (#FE5000) */}
             <Link
-              href="/word-lid"
-              className="ml-1 inline-flex items-center justify-center rounded-lg bg-[#174734] px-3.5 py-2 text-sm font-bold whitespace-nowrap text-white shadow-sm transition-colors duration-200 hover:bg-[#FE5000] hover:shadow-md active:scale-[0.99] md:px-4 lg:ml-2 lg:px-5 lg:py-2.5 lg:text-[15px]"
-            >
-              Word lid
-            </Link>
-
-            <Link
-              href="/zoeken"
+              href={localizePath("/zoeken", locale)}
               onClick={(e) => {
                 e.preventDefault();
                 setSearchOpen((prev) => !prev);
               }}
               aria-expanded={searchOpen}
-              aria-label="Open zoekfunctie"
+              aria-label={messages.nav.openSearch}
               className={`ml-0.5 flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-lg transition-colors lg:ml-1 lg:h-10 lg:w-10 ${
-                searchOpen || pathname === "/zoeken"
+                searchOpen || cleanPathname === "/zoeken"
                   ? "bg-[#174734] text-white"
                   : "text-black hover:bg-[#174734]/5 hover:text-[#174734]"
               }`}
@@ -233,31 +245,36 @@ export function Header({ nieuws, standpunten, leden }: HeaderProps) {
               )}
             </Link>
 
+            {/* Word lid direct naast de taalkeuze: primair groen (#174734), bij hover secundair oranje (#FE5000) */}
+            <Link
+              href={localizePath("/word-lid", locale)}
+              className="ml-1.5 inline-flex items-center justify-center rounded-lg bg-[#174734] px-3.5 py-2 text-sm font-bold whitespace-nowrap text-white shadow-sm transition-colors duration-200 hover:bg-[#FE5000] hover:shadow-md active:scale-[0.99] md:px-4 lg:ml-2 lg:px-5 lg:py-2.5 lg:text-[15px]"
+            >
+              {messages.nav.wordLid}
+            </Link>
+
             <LanguageToggle
-              value={language}
-              onChange={setLanguage}
-              className="ml-1 lg:ml-1.5"
+              value={locale}
+              onChange={handleLanguageChange}
+              ariaLabel={messages.nav.languageLabel}
+              nlLabel={messages.nav.switchToNl}
+              enLabel={messages.nav.switchToEn}
+              className="ml-1.5 lg:ml-2"
             />
           </nav>
 
-          {/* Alleen smalle smartphones (< 640px): Word lid + zoeken + compact menu-icoon op 1 rij */}
+          {/* Alleen smalle smartphones (< 640px): zoeken + Word lid + compact menu-icoon op 1 rij */}
           <div className="flex shrink-0 items-center gap-1.5 sm:hidden">
             <Link
-              href="/word-lid"
-              className="inline-flex items-center justify-center rounded-lg bg-[#174734] px-3 py-1.5 text-xs font-bold whitespace-nowrap text-white shadow-sm transition-colors hover:bg-[#FE5000]"
-            >
-              Word lid
-            </Link>
-            <Link
-              href="/zoeken"
+              href={localizePath("/zoeken", locale)}
               onClick={(e) => {
                 e.preventDefault();
                 setSearchOpen((prev) => !prev);
               }}
               aria-expanded={searchOpen}
-              aria-label="Open zoekfunctie"
+              aria-label={messages.nav.openSearch}
               className={`flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg transition-colors ${
-                searchOpen || pathname === "/zoeken"
+                searchOpen || cleanPathname === "/zoeken"
                   ? "bg-[#174734] text-white"
                   : "text-black hover:bg-[#174734]/5 hover:text-[#174734]"
               }`}
@@ -268,6 +285,12 @@ export function Header({ nieuws, standpunten, leden }: HeaderProps) {
                 <Search className="h-4 w-4" aria-hidden="true" />
               )}
             </Link>
+            <Link
+              href={localizePath("/word-lid", locale)}
+              className="inline-flex items-center justify-center rounded-lg bg-[#174734] px-3 py-1.5 text-xs font-bold whitespace-nowrap text-white shadow-sm transition-colors hover:bg-[#FE5000]"
+            >
+              {messages.nav.wordLid}
+            </Link>
             <button
               type="button"
               onClick={() =>
@@ -275,7 +298,9 @@ export function Header({ nieuws, standpunten, leden }: HeaderProps) {
               }
               aria-expanded={mobileMenuOpen}
               aria-controls="mobiel-menu"
-              aria-label={mobileMenuOpen ? "Sluit menu" : "Open menu"}
+              aria-label={
+                mobileMenuOpen ? messages.nav.closeMenu : messages.nav.openMenu
+              }
               className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg text-black transition-colors hover:bg-[#174734]/5 hover:text-[#174734]"
             >
               {mobileMenuOpen ? (
@@ -300,17 +325,18 @@ export function Header({ nieuws, standpunten, leden }: HeaderProps) {
         {mobileMenuOpen && (
           <nav
             id="mobiel-menu"
-            aria-label="Mobiele navigatie"
+            aria-label={messages.nav.mobileNavLabel}
             className="border-t border-black/10 bg-white shadow-lg sm:hidden"
           >
             <div className="mx-auto max-w-7xl space-y-1 px-4 py-3">
-              {NAV_ITEMS.map((item) => {
+              {navItems.map((item) => {
                 const isActive =
-                  pathname === item.href || pathname.startsWith(`${item.href}/`);
+                  cleanPathname === item.href ||
+                  cleanPathname.startsWith(`${item.href}/`);
                 return (
                   <Link
                     key={item.href}
-                    href={item.href}
+                    href={localizePath(item.href, locale)}
                     onClick={() => setOpenMenuPath(null)}
                     aria-current={isActive ? "page" : undefined}
                     className={`block rounded-xl px-4 py-3 text-center text-base font-semibold transition-colors ${
@@ -325,7 +351,13 @@ export function Header({ nieuws, standpunten, leden }: HeaderProps) {
               })}
 
               <div className="mt-2 flex items-center justify-center border-t border-black/10 pt-3 pb-1">
-                <LanguageToggle value={language} onChange={setLanguage} />
+                <LanguageToggle
+                  value={locale}
+                  onChange={handleLanguageChange}
+                  ariaLabel={messages.nav.languageLabel}
+                  nlLabel={messages.nav.switchToNl}
+                  enLabel={messages.nav.switchToEn}
+                />
               </div>
             </div>
           </nav>

@@ -2,16 +2,37 @@ import React from "react";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { notFound } from "next/navigation";
 import { Mail } from "lucide-react";
+import {
+  getAlternateLanguages,
+  isLocale,
+  localizePath,
+  type Locale,
+} from "@/i18n/config";
+import { getMessages, translateRole } from "@/i18n/messages";
 import { getRoleBadgeStyle } from "@/lib/format";
 import { getLeden } from "@/sanity/lib/fetch";
 import type { Lid } from "@/types/content";
 
-export const metadata: Metadata = {
-  title: "Onze mensen",
-  description:
-    "Maak kennis met de fractie en het bestuur van Democratisch Zaanstad.",
-};
+interface PageProps {
+  params: Promise<{ locale: string }>;
+}
+
+export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+  const { locale: raw } = await params;
+  const locale: Locale = isLocale(raw) ? raw : "nl";
+  const m = getMessages(locale);
+
+  return {
+    title: m.mensenPage.metaTitle,
+    description: m.mensenPage.metaDescription,
+    alternates: {
+      canonical: localizePath("/onze-mensen", locale),
+      ...getAlternateLanguages("/onze-mensen"),
+    },
+  };
+}
 
 const FRACTIE_ROLLEN = new Set([
   "Lijsttrekker",
@@ -25,15 +46,18 @@ const FRACTIE_ROLLEN = new Set([
 
 function MemberCard({
   lid,
+  locale,
   surface = "white",
   prioritizeRole,
   deprioritizeRole,
 }: {
   lid: Lid;
+  locale: Locale;
   surface?: "white" | "beige";
   prioritizeRole?: string;
   deprioritizeRole?: string;
 }) {
+  const m = getMessages(locale);
   const orderedLabels = prioritizeRole
     ? [...lid.functielabels].sort((a, b) =>
         a === prioritizeRole ? -1 : b === prioritizeRole ? 1 : 0
@@ -51,12 +75,12 @@ function MemberCard({
       }`}
     >
       <Link
-        href={`/onze-mensen/${lid.slug}`}
+        href={localizePath(`/onze-mensen/${lid.slug}`, locale)}
         className="relative aspect-[3/4] w-full overflow-hidden bg-gradient-to-b from-[#EDE8E0] to-[#DFD8CC]"
       >
         <Image
           src={lid.portretfoto}
-          alt={`Portretfoto van ${lid.naam}`}
+          alt={`${m.membersCarousel.portraitAlt} ${lid.naam}`}
           fill
           sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 320px"
           className="object-cover object-bottom transition-transform duration-500 ease-out group-hover:scale-105"
@@ -69,7 +93,7 @@ function MemberCard({
                 label
               )}`}
             >
-              {label}
+              {translateRole(label, locale)}
             </span>
           ))}
         </div>
@@ -77,7 +101,7 @@ function MemberCard({
 
       <div className="flex flex-1 flex-col justify-between p-5">
         <div>
-          <Link href={`/onze-mensen/${lid.slug}`}>
+          <Link href={localizePath(`/onze-mensen/${lid.slug}`, locale)}>
             <h3 className="text-lg font-extrabold text-[#1A2420] transition-colors group-hover:text-[#FE5000]">
               {lid.naam}
             </h3>
@@ -96,10 +120,10 @@ function MemberCard({
             <span className="truncate">{lid.email}</span>
           </a>
           <Link
-            href={`/onze-mensen/${lid.slug}`}
+            href={localizePath(`/onze-mensen/${lid.slug}`, locale)}
             className="text-xs font-bold text-[#FE5000] hover:underline"
           >
-            Lees persoonlijk verhaal →
+            {m.mensenPage.readStory}
           </Link>
         </div>
       </div>
@@ -107,8 +131,12 @@ function MemberCard({
   );
 }
 
-export default async function OnzeMensenPage() {
-  const leden = await getLeden();
+export default async function OnzeMensenPage({ params }: PageProps) {
+  const { locale } = await params;
+  if (!isLocale(locale)) notFound();
+
+  const m = getMessages(locale);
+  const leden = await getLeden(locale);
 
   const fractieLeden = leden.filter((lid) =>
     lid.functielabels.some((role) => FRACTIE_ROLLEN.has(role))
@@ -124,33 +152,31 @@ export default async function OnzeMensenPage() {
       <section aria-labelledby="mensen-intro-kop" className="bg-white py-14 sm:py-20">
         <div className="mx-auto max-w-4xl px-4 text-center sm:px-6 lg:px-8">
           <span className="inline-block rounded-full bg-[#174734]/10 px-3.5 py-1.5 text-xs font-bold tracking-wider text-[#174734] uppercase">
-            Fractie &amp; Bestuur
+            {m.mensenPage.eyebrow}
           </span>
           <h1
             id="mensen-intro-kop"
             className="mt-4 text-4xl font-extrabold tracking-tight text-[#174734] sm:text-5xl"
           >
-            Mogen we ons even voorstellen?
+            {m.mensenPage.heading}
           </h1>
           <p className="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-[#55615C] sm:text-lg">
-            Achter Democratisch Zaanstad staat een betrokken team van Zaankanters met
-            ervaring uit de zorg, het onderwijs, het bedrijfsleven en het verenigingsleven.
-            Samen brengen wij gewoon gezond verstand in het stadhuis.
+            {m.mensenPage.intro}
           </p>
 
-          {/* Twee identieke knoppen naast elkaar: primair groen (#174734) omlijnd, bij hover secundair oranje (#FE5000) */}
+          {/* Twee identieke knoppen naast elkaar */}
           <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
             <Link
-              href="/word-lid"
+              href={localizePath("/word-lid", locale)}
               className="inline-flex min-w-[160px] items-center justify-center rounded-xl border-2 border-[#174734] bg-white px-7 py-3.5 text-base font-bold text-[#174734] transition hover:border-[#FE5000] hover:bg-[#FE5000] hover:text-white"
             >
-              Word lid
+              {m.mensenPage.joinCta}
             </Link>
             <Link
-              href="/contact"
+              href={localizePath("/contact", locale)}
               className="inline-flex min-w-[160px] items-center justify-center rounded-xl border-2 border-[#174734] bg-white px-7 py-3.5 text-base font-bold text-[#174734] transition hover:border-[#FE5000] hover:bg-[#FE5000] hover:text-white"
             >
-              Contact
+              {m.mensenPage.contactCta}
             </Link>
           </div>
         </div>
@@ -166,21 +192,12 @@ export default async function OnzeMensenPage() {
             id="onze-fractie-kop"
             className="text-3xl font-extrabold tracking-tight text-[#174734] sm:text-4xl"
           >
-            Onze Fractie
+            {m.mensenPage.groupHeading}
           </h2>
 
           <div className="mt-6 grid grid-cols-1 gap-8 text-base leading-relaxed text-[#55615C] md:grid-cols-2 lg:gap-12">
-            <p>
-              De fractie van Democratisch Zaanstad vertegenwoordigt onze inwoners wekelijks
-              tijdens het Zaanstad Beraad en de gemeenteraadsvergaderingen. Wij bereiden elk
-              dossier grondig voor door niet alleen stukken te lezen, maar vooral de wijk in
-              te gaan en met direct betrokkenen te praten.
-            </p>
-            <p>
-              Onze fractieleden brengen ieder hun eigen praktijkervaring en portefeuilles
-              mee. Klik op een van de fractieleden hieronder om hun persoonlijke verhaal,
-              aandachtsgebieden en contactgegevens te bekijken.
-            </p>
+            <p>{m.mensenPage.groupP1}</p>
+            <p>{m.mensenPage.groupP2}</p>
           </div>
 
           <div className="mt-12 flex flex-wrap justify-center gap-6">
@@ -189,14 +206,19 @@ export default async function OnzeMensenPage() {
                 key={lid._id}
                 className="flex w-full sm:w-[calc((100%-1.5rem)/2)] lg:w-[calc((100%-4.5rem)/4)]"
               >
-                <MemberCard lid={lid} surface="white" deprioritizeRole="Bestuur" />
+                <MemberCard
+                  lid={lid}
+                  locale={locale}
+                  surface="white"
+                  deprioritizeRole="Bestuur"
+                />
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* Sectie 2: Ons Bestuur (3 personen) */}
+      {/* Sectie 2: Ons Bestuur */}
       <section
         aria-labelledby="ons-bestuur-kop"
         className="bg-white py-14 sm:py-20"
@@ -206,20 +228,12 @@ export default async function OnzeMensenPage() {
             id="ons-bestuur-kop"
             className="text-3xl font-extrabold tracking-tight text-[#174734] sm:text-4xl"
           >
-            Ons Bestuur
+            {m.mensenPage.boardHeading}
           </h2>
 
           <div className="mt-6 grid grid-cols-1 gap-8 text-base leading-relaxed text-[#55615C] md:grid-cols-2 lg:gap-12">
-            <p>
-              Het bestuur van Democratisch Zaanstad vormt het organisatorische fundament van
-              onze lokale vereniging. Zij zorgen voor een gezonde financiële huishouding,
-              ledenvergaderingen en een sterke band met onze leden in alle dorpen en wijken.
-            </p>
-            <p>
-              Wil je actief worden, een keer kennismaken of een idee delen met de
-              vereniging? Neem gerust rechtstreeks contact op met een van onze drie
-              bestuursleden hieronder.
-            </p>
+            <p>{m.mensenPage.boardP1}</p>
+            <p>{m.mensenPage.boardP2}</p>
           </div>
 
           <div className="mt-12 flex flex-wrap justify-center gap-6">
@@ -228,7 +242,12 @@ export default async function OnzeMensenPage() {
                 key={lid._id}
                 className="flex w-full sm:w-[calc((100%-1.5rem)/2)] lg:w-[calc((100%-4.5rem)/4)]"
               >
-                <MemberCard lid={lid} surface="beige" prioritizeRole="Bestuur" />
+                <MemberCard
+                  lid={lid}
+                  locale={locale}
+                  surface="beige"
+                  prioritizeRole="Bestuur"
+                />
               </div>
             ))}
           </div>

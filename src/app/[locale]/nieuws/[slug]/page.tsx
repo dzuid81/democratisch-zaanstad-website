@@ -5,14 +5,23 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PortableText, type PortableTextComponents } from "@portabletext/react";
 import { ArrowLeft, ArrowRight, Calendar, User } from "lucide-react";
-import { formatDutchDate, getCategoryColor } from "@/lib/format";
+import { FallbackNotice } from "@/components/FallbackNotice";
+import {
+  getAlternateLanguages,
+  isLocale,
+  LOCALES,
+  localizePath,
+  type Locale,
+} from "@/i18n/config";
+import { getMessages, translateCategory } from "@/i18n/messages";
+import { formatDate, getCategoryColor } from "@/lib/format";
 import { getNieuwsberichtBySlug, getNieuwsberichten } from "@/sanity/lib/fetch";
 
 export const dynamicParams = true;
 export const revalidate = 60;
 
 interface PageProps {
-  params: Promise<{ slug: string }>;
+  params: Promise<{ locale: string; slug: string }>;
 }
 
 const portableTextComponents: PortableTextComponents = {
@@ -91,25 +100,42 @@ const portableTextComponents: PortableTextComponents = {
   },
 };
 
+/**
+ * Beperk statische prerender tijdens build tot de 24 nieuwste berichten per taal.
+ * Oudere berichten uit het archief (369+) worden via dynamicParams = true en ISR (revalidate = 60)
+ * razendsnel on-demand gerenderd zonder lange buildtijden.
+ */
 export async function generateStaticParams() {
-  const nieuws = await getNieuwsberichten();
-  return nieuws.map((item) => ({ slug: item.slug }));
+  const nieuws = await getNieuwsberichten("nl");
+  const recent = nieuws.slice(0, 24);
+  return LOCALES.flatMap((locale) =>
+    recent.map((item) => ({ locale, slug: item.slug }))
+  );
 }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
-  const { slug } = await params;
-  const article = await getNieuwsberichtBySlug(slug);
+  const { locale: rawLocale, slug } = await params;
+  const locale: Locale = isLocale(rawLocale) ? rawLocale : "nl";
+  const m = getMessages(locale);
+
+  const article = await getNieuwsberichtBySlug(slug, locale);
   if (!article) {
-    return { title: "Bericht niet gevonden" };
+    return { title: m.nieuwsPage.notFoundTitle };
   }
+
+  const basePath = `/nieuws/${article.slug}`;
   return {
     title: article.titel,
     description: article.samenvatting,
+    alternates: {
+      canonical: localizePath(basePath, locale),
+      ...getAlternateLanguages(basePath),
+    },
     openGraph: {
       title: article.titel,
       description: article.samenvatting,
       type: "article",
-      locale: "nl_NL",
+      locale: locale === "en" ? "en_GB" : "nl_NL",
       publishedTime: article.datum,
       authors: article.auteur ? [article.auteur] : undefined,
       images: article.afbeelding
@@ -126,10 +152,13 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 }
 
 export default async function NieuwsDetailPage({ params }: PageProps) {
-  const { slug } = await params;
+  const { locale, slug } = await params;
+  if (!isLocale(locale)) notFound();
+
+  const m = getMessages(locale);
   const [article, allNews] = await Promise.all([
-    getNieuwsberichtBySlug(slug),
-    getNieuwsberichten(),
+    getNieuwsberichtBySlug(slug, locale),
+    getNieuwsberichten(locale),
   ]);
 
   if (!article) {
@@ -137,17 +166,25 @@ export default async function NieuwsDetailPage({ params }: PageProps) {
   }
 
   const related = allNews.filter((item) => item.slug !== article.slug).slice(0, 3);
+  const displayAuthor =
+    locale === "en" && article.auteur === "Fractie Democratisch Zaanstad"
+      ? m.nieuwsPage.defaultAuthor
+      : article.auteur;
 
   return (
     <article className="bg-white pt-[calc(82px+3rem)] pb-12 sm:pt-[calc(104px+4rem)] sm:pb-16">
       <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
         <Link
-          href="/nieuws"
+          href={localizePath("/nieuws", locale)}
           className="inline-flex items-center gap-2 text-sm font-bold text-[#174734] transition hover:text-[#FE5000]"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-          <span>Terug naar alle nieuwsberichten</span>
+          <span>{m.nieuwsPage.backToAll}</span>
         </Link>
+
+        {locale === "en" && article.isFallbackToDutch && (
+          <FallbackNotice className="mt-6" />
+        )}
 
         {/* Categorie, datum en auteur */}
         <div className="mt-6 flex flex-wrap items-center gap-3">
@@ -156,16 +193,18 @@ export default async function NieuwsDetailPage({ params }: PageProps) {
               article.categorie
             )}`}
           >
-            {article.categorie}
+            {translateCategory(article.categorie, locale)}
           </span>
           <span className="inline-flex items-center gap-1.5 text-sm font-medium text-[#55615C]">
             <Calendar className="h-4 w-4 text-[#FE5000]" aria-hidden="true" />
-            <time dateTime={article.datum}>{formatDutchDate(article.datum)}</time>
+            <time dateTime={article.datum}>
+              {formatDate(article.datum, locale)}
+            </time>
           </span>
-          {article.auteur && (
+          {displayAuthor && (
             <span className="inline-flex items-center gap-1.5 text-sm font-medium text-[#55615C]">
               <User className="h-4 w-4 text-[#174734]" aria-hidden="true" />
-              <span>{article.auteur}</span>
+              <span>{displayAuthor}</span>
             </span>
           )}
         </div>
@@ -205,18 +244,18 @@ export default async function NieuwsDetailPage({ params }: PageProps) {
         {/* Onderaan artikel: terug naar overzicht & contact CTA */}
         <div className="mt-12 flex flex-wrap items-center justify-between gap-4 border-t border-black/10 pt-8">
           <Link
-            href="/nieuws"
+            href={localizePath("/nieuws", locale)}
             className="inline-flex items-center gap-2 rounded-xl bg-[#174734] px-6 py-3.5 text-sm font-bold text-white transition hover:bg-[#0F3325]"
           >
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-            <span>Terug naar het overzicht</span>
+            <span>{m.nieuwsPage.backToOverview}</span>
           </Link>
 
           <Link
-            href="/contact"
+            href={localizePath("/contact", locale)}
             className="inline-flex items-center gap-2 rounded-xl border-2 border-[#FE5000] px-6 py-3 text-sm font-bold text-[#FE5000] transition hover:bg-[#FE5000] hover:text-white"
           >
-            <span>Reageer op dit bericht</span>
+            <span>{m.nieuwsPage.respondCta}</span>
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </Link>
         </div>
@@ -233,13 +272,13 @@ export default async function NieuwsDetailPage({ params }: PageProps) {
               id="meer-nieuws-kop"
               className="text-2xl font-extrabold text-[#174734]"
             >
-              Meer nieuws van Democratisch Zaanstad
+              {m.nieuwsPage.moreNewsHeading}
             </h2>
             <div className="mt-7 grid grid-cols-1 gap-6 md:grid-cols-3">
               {related.map((item) => (
                 <Link
                   key={item._id}
-                  href={`/nieuws/${item.slug}`}
+                  href={localizePath(`/nieuws/${item.slug}`, locale)}
                   className="group flex flex-col overflow-hidden rounded-2xl bg-white shadow-xs ring-1 ring-black/5 transition hover:shadow-md"
                 >
                   <div className="relative aspect-[16/10] w-full overflow-hidden">
@@ -256,7 +295,7 @@ export default async function NieuwsDetailPage({ params }: PageProps) {
                       dateTime={item.datum}
                       className="text-xs font-semibold text-[#55615C]"
                     >
-                      {formatDutchDate(item.datum)}
+                      {formatDate(item.datum, locale)}
                     </time>
                     <h3 className="mt-1.5 line-clamp-2 text-base font-bold text-[#1A2420] group-hover:text-[#FE5000]">
                       {item.titel}

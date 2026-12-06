@@ -115,3 +115,18 @@ env:
   #   secret: CLUBCOLLECT_IMPORT_ID
   #   availability:
   #     - RUNTIME
+
+  # 5. Automatische NL -> EN vertaling via Sanity-webhook (/api/translate-sanity) & Gemini API
+  # - variable: GEMINI_API_KEY
+  #   secret: GEMINI_API_KEY
+  #   availability:
+  #     - RUNTIME
+  # - variable: SANITY_API_WRITE_TOKEN
+  #   secret: SANITY_API_WRITE_TOKEN
+  #   availability:
+  #     - RUNTIME
+  # - variable: SANITY_TRANSLATE_WEBHOOK_SECRET
+  #   secret: SANITY_TRANSLATE_WEBHOOK_SECRET
+  #   availability:
+  #     - RUNTIME
+

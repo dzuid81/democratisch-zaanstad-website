@@ -9,6 +9,7 @@ export const siteInstellingenType = defineType({
     { name: "socials", title: "Social media" },
     { name: "banners", title: "Homepage-banners" },
     { name: "pdf", title: "Verkiezingsprogramma (PDF)" },
+    { name: "engels", title: "Engels (automatisch)" },
   ],
   fields: [
     defineField({
@@ -112,6 +113,50 @@ export const siteInstellingenType = defineType({
         defineField({ name: "linkTekst", title: "Linktekst", type: "string" }),
         defineField({ name: "linkUrl", title: "Linkpad", type: "string" }),
       ],
+    }),
+    defineField({
+      name: "slogan_en",
+      title: "Slogan (Engels)",
+      type: "string",
+      group: "engels",
+      description: "Automatisch vertaald (standaard: Simply Common Sense).",
+    }),
+    defineField({
+      name: "linkerBanner_en",
+      title: "Homepage — Linker groene banner (Engels)",
+      type: "object",
+      group: "engels",
+      fields: [
+        defineField({ name: "titel", title: "Title (EN)", type: "string" }),
+        defineField({ name: "tekst", title: "Short intro text (EN)", type: "text", rows: 3 }),
+        defineField({ name: "linkTekst", title: "Link label (EN)", type: "string" }),
+      ],
+    }),
+    defineField({
+      name: "rechterBanner_en",
+      title: "Homepage — Rechter groene banner (Engels)",
+      type: "object",
+      group: "engels",
+      fields: [
+        defineField({ name: "titel", title: "Title (EN)", type: "string" }),
+        defineField({ name: "tekst", title: "Short intro text (EN)", type: "text", rows: 3 }),
+        defineField({ name: "linkTekst", title: "Link label (EN)", type: "string" }),
+      ],
+    }),
+    defineField({
+      name: "nlSourceHash",
+      title: "Vertaal-hash (automatisch)",
+      type: "string",
+      group: "engels",
+      readOnly: true,
+      description: "Voorkomt dubbele vertalingen en webhook-lussen.",
+    }),
+    defineField({
+      name: "enTranslatedAt",
+      title: "Laatst vertaald op",
+      type: "datetime",
+      group: "engels",
+      readOnly: true,
     }),
   ],
   preview: {

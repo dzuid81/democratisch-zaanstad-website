@@ -5,27 +5,30 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, MapPin } from "lucide-react";
 import type { SiteInstellingen } from "@/types/content";
+import { localizePath } from "@/i18n/config";
+import { useLocale, useMessages } from "@/i18n/LocaleContext";
 
 interface HeroProps {
   settings: SiteInstellingen;
 }
 
 export function Hero({ settings }: HeroProps) {
+  const locale = useLocale();
+  const m = useMessages();
+
   return (
     <section
-      aria-label="Welkom bij Democratisch Zaanstad"
+      aria-label={m.hero.sectionAria}
       className="bg-white pt-14 sm:pt-20"
     >
-      <h1 className="sr-only">
-        Democratisch Zaanstad — Gewoon Gezond Verstand
-      </h1>
+      <h1 className="sr-only">{m.hero.srHeading}</h1>
 
       {/* Zaanstad-panoramafoto uitgelijnd op de menubalk (max-w-7xl) met strak afgeronde hoeken */}
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="relative h-[290px] w-full overflow-hidden rounded-2xl bg-[#F6F3EE] shadow-[0_16px_40px_rgba(23,71,52,0.12)] sm:h-[420px] sm:rounded-3xl md:h-[490px] lg:h-[560px] xl:h-[620px]">
           <Image
             src="/images/hero-zaanstad.webp"
-            alt="Zaanse molens langs de Zaan onder een heldere blauwe lucht in Zaanstad"
+            alt={m.hero.imageAlt}
             fill
             priority
             sizes="(max-width: 1280px) 100vw, 1216px"
@@ -53,7 +56,7 @@ export function Hero({ settings }: HeroProps) {
             </div>
             <div className="mt-7">
               <Link
-                href={settings.linkerBanner.linkUrl}
+                href={localizePath(settings.linkerBanner.linkUrl, locale)}
                 className="inline-flex items-center gap-2 text-base font-bold text-white underline-offset-4 transition hover:underline"
               >
                 <span>{settings.linkerBanner.linkTekst}</span>
@@ -77,7 +80,7 @@ export function Hero({ settings }: HeroProps) {
             </div>
             <div className="mt-7">
               <Link
-                href={settings.rechterBanner.linkUrl}
+                href={localizePath(settings.rechterBanner.linkUrl, locale)}
                 className="inline-flex items-center gap-2 text-base font-bold text-white underline-offset-4 transition hover:underline"
               >
                 <span>{settings.rechterBanner.linkTekst}</span>
@@ -94,11 +97,11 @@ export function Hero({ settings }: HeroProps) {
       {/* Kernstandpunten-knop direct gecentreerd onder de banners */}
       <div className="bg-white px-4 pt-9 pb-14 text-center sm:px-6 lg:px-8">
         <Link
-          href="/standpunten#wijken"
+          href={localizePath("/standpunten#wijken", locale)}
           className="inline-flex items-center gap-2.5 rounded-xl bg-[#174734] px-7 py-4 text-base font-bold text-white shadow-sm transition hover:bg-[#0F3325] hover:shadow-md active:scale-[0.99]"
         >
           <MapPin className="h-5 w-5 text-[#FE5000]" aria-hidden="true" />
-          <span>Bekijk onze standpunten per plaats</span>
+          <span>{m.hero.ctaPerPlace}</span>
         </Link>
       </div>
     </section>

@@ -8,6 +8,7 @@ export const lidType = defineType({
     { name: "profiel", title: "Profiel & Foto", default: true },
     { name: "verhaal", title: "Persoonlijk verhaal" },
     { name: "contact", title: "Contact & Socials" },
+    { name: "engels", title: "Engels (automatisch)" },
   ],
   fields: [
     defineField({
@@ -104,6 +105,39 @@ export const lidType = defineType({
       type: "number",
       group: "profiel",
       initialValue: 10,
+    }),
+    defineField({
+      name: "portefeuille_en",
+      title: "Portfolio / focus areas (EN)",
+      type: "string",
+      group: "engels",
+    }),
+    defineField({
+      name: "quote_en",
+      title: "Personal quote (EN)",
+      type: "string",
+      group: "engels",
+    }),
+    defineField({
+      name: "biografie_en",
+      title: "Biography / personal story (EN)",
+      type: "array",
+      group: "engels",
+      of: [{ type: "block" }],
+    }),
+    defineField({
+      name: "nlSourceHash",
+      title: "Vertaal-hash (automatisch)",
+      type: "string",
+      group: "engels",
+      readOnly: true,
+    }),
+    defineField({
+      name: "enTranslatedAt",
+      title: "Laatst vertaald op",
+      type: "datetime",
+      group: "engels",
+      readOnly: true,
     }),
   ],
   orderings: [

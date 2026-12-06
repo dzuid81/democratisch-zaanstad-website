@@ -8,7 +8,11 @@
     "start": "next start",
     "lint": "eslint",
     "seed:sanity:dry": "node scripts/seed-sanity.mjs --dry-run",
-    "seed:sanity": "node scripts/seed-sanity.mjs"
+    "seed:sanity": "node scripts/seed-sanity.mjs",
+    "seed:nieuws:dry": "node scripts/seed-sanity.mjs --only-nieuws --dry-run",
+    "seed:nieuws": "node scripts/seed-sanity.mjs --only-nieuws",
+    "translate:sanity:dry": "node scripts/translate-existing-content.mjs --dry-run",
+    "translate:sanity": "node scripts/translate-existing-content.mjs"
   },
   "dependencies": {
     "@portabletext/react": "^8.0.1",

@@ -14,6 +14,15 @@ import {
   ShieldCheck,
   Users,
 } from "lucide-react";
+import { FallbackNotice } from "@/components/FallbackNotice";
+import {
+  getAlternateLanguages,
+  isLocale,
+  LOCALES,
+  localizePath,
+  type Locale,
+} from "@/i18n/config";
+import { getMessages, translateRole } from "@/i18n/messages";
 import { getRoleBadgeStyle } from "@/lib/format";
 import { getLeden, getLidBySlug } from "@/sanity/lib/fetch";
 
@@ -21,31 +30,49 @@ export const dynamicParams = true;
 export const revalidate = 60;
 
 interface PageProps {
-  params: Promise<{ slug: string }>;
+  params: Promise<{ locale: string; slug: string }>;
 }
 
 export async function generateStaticParams() {
-  const leden = await getLeden();
-  return leden.map((lid) => ({ slug: lid.slug }));
+  const leden = await getLeden("nl");
+  return LOCALES.flatMap((locale) =>
+    leden.map((lid) => ({ locale, slug: lid.slug }))
+  );
 }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
-  const { slug } = await params;
-  const lid = await getLidBySlug(slug);
+  const { locale: rawLocale, slug } = await params;
+  const locale: Locale = isLocale(rawLocale) ? rawLocale : "nl";
+  const m = getMessages(locale);
+
+  const lid = await getLidBySlug(slug, locale);
   if (!lid) {
-    return { title: "Lid niet gevonden" };
+    return { title: m.mensenPage.notFoundTitle };
   }
-  const description = `${lid.naam} (${lid.functielabels.join(", ")}) bij Democratisch Zaanstad. Portefeuille: ${lid.portefeuille}.`;
+
+  const rolesText = lid.functielabels
+    .map((r) => translateRole(r, locale))
+    .join(", ");
+  const description =
+    locale === "en"
+      ? `${lid.naam} (${rolesText}) at Democratisch Zaanstad. Portfolio: ${lid.portefeuille}.`
+      : `${lid.naam} (${rolesText}) bij Democratisch Zaanstad. Portefeuille: ${lid.portefeuille}.`;
+  const basePath = `/onze-mensen/${lid.slug}`;
+
   return {
-    title: `${lid.naam} — Onze mensen`,
+    title: `${lid.naam} — ${m.mensenPage.metaTitle}`,
     description,
+    alternates: {
+      canonical: localizePath(basePath, locale),
+      ...getAlternateLanguages(basePath),
+    },
     openGraph: {
       title: `${lid.naam} — Democratisch Zaanstad`,
       description,
       type: "profile",
-      locale: "nl_NL",
+      locale: locale === "en" ? "en_GB" : "nl_NL",
       images: lid.portretfoto
-        ? [{ url: lid.portretfoto, alt: `Portret van ${lid.naam}` }]
+        ? [{ url: lid.portretfoto, alt: `${m.membersCarousel.portraitAlt} ${lid.naam}` }]
         : undefined,
     },
     twitter: {
@@ -71,8 +98,14 @@ function getRoleIcon(role: string) {
 }
 
 export default async function LidProfielPage({ params }: PageProps) {
-  const { slug } = await params;
-  const [lid, alleLeden] = await Promise.all([getLidBySlug(slug), getLeden()]);
+  const { locale, slug } = await params;
+  if (!isLocale(locale)) notFound();
+
+  const m = getMessages(locale);
+  const [lid, alleLeden] = await Promise.all([
+    getLidBySlug(slug, locale),
+    getLeden(locale),
+  ]);
 
   if (!lid) {
     notFound();
@@ -82,11 +115,11 @@ export default async function LidProfielPage({ params }: PageProps) {
     <div className="bg-white pt-[calc(82px+3rem)] pb-12 sm:pt-[calc(104px+4rem)] sm:pb-16">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <Link
-          href="/onze-mensen"
+          href={localizePath("/onze-mensen", locale)}
           className="inline-flex items-center gap-2 text-sm font-bold text-[#174734] transition hover:text-[#FE5000]"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-          <span>Terug naar Onze mensen</span>
+          <span>{m.mensenPage.backToTeam}</span>
         </Link>
 
         {/* 3-koloms profielindeling */}
@@ -97,7 +130,7 @@ export default async function LidProfielPage({ params }: PageProps) {
               <div className="relative aspect-[3/4] w-full overflow-hidden bg-gradient-to-b from-[#EDE8E0] to-[#DFD8CC]">
                 <Image
                   src={lid.portretfoto}
-                  alt={`Portretfoto van ${lid.naam}`}
+                  alt={`${m.membersCarousel.portraitAlt} ${lid.naam}`}
                   fill
                   priority
                   sizes="(max-width: 1024px) 100vw, 380px"
@@ -108,7 +141,7 @@ export default async function LidProfielPage({ params }: PageProps) {
               <div className="p-6">
                 {/* Functies met iconen */}
                 <h2 className="text-xs font-bold tracking-wider text-[#55615C] uppercase">
-                  Functies binnen de partij
+                  {m.mensenPage.rolesHeading}
                 </h2>
                 <ul className="mt-3 space-y-2.5">
                   {lid.functielabels.map((functie) => {
@@ -124,7 +157,7 @@ export default async function LidProfielPage({ params }: PageProps) {
                           <Icon className="h-4 w-4" />
                         </span>
                         <span className="text-sm font-bold text-[#1A2420]">
-                          {functie}
+                          {translateRole(functie, locale)}
                         </span>
                       </li>
                     );
@@ -134,14 +167,16 @@ export default async function LidProfielPage({ params }: PageProps) {
                 {lid.woonplaats && (
                   <div className="mt-4 flex items-center gap-2 text-sm text-[#55615C]">
                     <MapPin className="h-4 w-4 text-[#FE5000]" aria-hidden="true" />
-                    <span>Woonachtig in {lid.woonplaats}</span>
+                    <span>
+                      {m.mensenPage.livesIn} {lid.woonplaats}
+                    </span>
                   </div>
                 )}
 
                 {/* E-mailadres */}
                 <div className="mt-5 border-t border-black/10 pt-5">
                   <p className="text-xs font-bold tracking-wider text-[#55615C] uppercase">
-                    Direct contact
+                    {m.mensenPage.directContact}
                   </p>
                   <a
                     href={`mailto:${lid.email}`}
@@ -160,7 +195,7 @@ export default async function LidProfielPage({ params }: PageProps) {
                         href={lid.socials.linkedin}
                         target="_blank"
                         rel="noopener noreferrer"
-                        aria-label={`LinkedIn van ${lid.naam}`}
+                        aria-label={`LinkedIn — ${lid.naam}`}
                         className="rounded-lg bg-white px-3.5 py-2 text-xs font-bold text-[#174734] ring-1 ring-black/10 transition hover:bg-[#174734] hover:text-white"
                       >
                         LinkedIn
@@ -171,7 +206,7 @@ export default async function LidProfielPage({ params }: PageProps) {
                         href={lid.socials.x}
                         target="_blank"
                         rel="noopener noreferrer"
-                        aria-label={`X-profiel van ${lid.naam}`}
+                        aria-label={`X — ${lid.naam}`}
                         className="rounded-lg bg-white px-3.5 py-2 text-xs font-bold text-[#174734] ring-1 ring-black/10 transition hover:bg-[#174734] hover:text-white"
                       >
                         X
@@ -182,7 +217,7 @@ export default async function LidProfielPage({ params }: PageProps) {
                         href={lid.socials.facebook}
                         target="_blank"
                         rel="noopener noreferrer"
-                        aria-label={`Facebook van ${lid.naam}`}
+                        aria-label={`Facebook — ${lid.naam}`}
                         className="rounded-lg bg-white px-3.5 py-2 text-xs font-bold text-[#174734] ring-1 ring-black/10 transition hover:bg-[#174734] hover:text-white"
                       >
                         Facebook
@@ -193,7 +228,7 @@ export default async function LidProfielPage({ params }: PageProps) {
                         href={lid.socials.instagram}
                         target="_blank"
                         rel="noopener noreferrer"
-                        aria-label={`Instagram van ${lid.naam}`}
+                        aria-label={`Instagram — ${lid.naam}`}
                         className="rounded-lg bg-white px-3.5 py-2 text-xs font-bold text-[#174734] ring-1 ring-black/10 transition hover:bg-[#174734] hover:text-white"
                       >
                         Instagram
@@ -207,14 +242,19 @@ export default async function LidProfielPage({ params }: PageProps) {
 
           {/* MIDDENKOLOM: persoonlijk verhaal */}
           <article className="lg:col-span-5">
+            {locale === "en" && lid.isFallbackToDutch && (
+              <FallbackNotice className="mb-5" />
+            )}
+
             <span className="inline-block rounded-lg bg-[#FE5000]/10 px-3 py-1 text-xs font-bold tracking-wide text-[#FE5000] uppercase">
-              Even voorstellen
+              {m.mensenPage.introBadge}
             </span>
             <h1 className="mt-3 text-3xl font-extrabold tracking-tight text-[#174734] sm:text-4xl">
               {lid.naam}
             </h1>
             <p className="mt-2 text-base font-bold text-[#55615C]">
-              Portefeuille: <span className="text-[#1A2420]">{lid.portefeuille}</span>
+              {m.mensenPage.portfolioLabel}{" "}
+              <span className="text-[#1A2420]">{lid.portefeuille}</span>
             </p>
 
             {lid.quote && (
@@ -239,43 +279,45 @@ export default async function LidProfielPage({ params }: PageProps) {
 
             <div className="mt-9 rounded-2xl bg-[#174734] p-6 text-white">
               <h2 className="text-lg font-bold text-white">
-                Een vraag aan {lid.naam.split(" ")[0]}?
+                {m.mensenPage.questionFor} {lid.naam.split(" ")[0]}?
               </h2>
               <p className="mt-1.5 text-sm text-white/85">
-                Stuur gerust een e-mail of neem contact op via ons algemene formulier.
+                {m.mensenPage.questionSub}
               </p>
               <div className="mt-4 flex flex-wrap gap-3">
                 <a
                   href={`mailto:${lid.email}`}
                   className="rounded-xl bg-[#FE5000] px-5 py-2.5 text-sm font-bold text-white transition hover:bg-[#D94400]"
                 >
-                  Stuur een e-mail
+                  {m.mensenPage.sendEmailCta}
                 </a>
                 <Link
-                  href="/contact"
+                  href={localizePath("/contact", locale)}
                   className="rounded-xl bg-white/15 px-5 py-2.5 text-sm font-bold text-white transition hover:bg-white/25"
                 >
-                  Contactformulier
+                  {m.mensenPage.contactFormCta}
                 </Link>
               </div>
             </div>
           </article>
 
-          {/* RECHTERKOLOM: klikbare lijst "Onze mensen" om direct naar andere profielen te wisselen */}
+          {/* RECHTERKOLOM: klikbare lijst "Onze mensen" */}
           <aside className="lg:col-span-3">
             <div className="sticky top-24 rounded-3xl bg-[#F6F3EE] p-6 ring-1 ring-black/5">
-              <h2 className="text-lg font-extrabold text-[#174734]">Onze mensen</h2>
+              <h2 className="text-lg font-extrabold text-[#174734]">
+                {m.mensenPage.sidebarHeading}
+              </h2>
               <p className="mt-1 text-xs text-[#55615C]">
-                Wissel direct naar een ander teamlid
+                {m.mensenPage.sidebarSub}
               </p>
-              <nav aria-label="Overige leden" className="mt-4">
+              <nav aria-label={m.mensenPage.otherMembersAria} className="mt-4">
                 <ul className="space-y-1.5">
                   {alleLeden.map((ander) => {
                     const isCurrent = ander.slug === lid.slug;
                     return (
                       <li key={ander._id}>
                         <Link
-                          href={`/onze-mensen/${ander.slug}`}
+                          href={localizePath(`/onze-mensen/${ander.slug}`, locale)}
                           aria-current={isCurrent ? "page" : undefined}
                           className={`group flex items-center justify-between gap-2 rounded-xl px-3.5 py-2.5 text-sm font-semibold transition ${
                             isCurrent

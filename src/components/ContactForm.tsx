@@ -1,6 +1,8 @@
 import React from "react";
 import Link from "next/link";
 import { AlertCircle, CheckCircle2, Lock, Send } from "lucide-react";
+import { localizePath, type Locale } from "@/i18n/config";
+import { getMessages } from "@/i18n/messages";
 
 interface ContactFormProps {
   status?: string;
@@ -8,6 +10,7 @@ interface ContactFormProps {
   naam?: string;
   aan?: string;
   modus?: string;
+  locale?: Locale;
 }
 
 const INPUT_CLASS =
@@ -19,7 +22,9 @@ export function ContactForm({
   naam,
   aan,
   modus,
+  locale = "nl",
 }: ContactFormProps) {
+  const f = getMessages(locale).contactPage.form;
   const isSuccess = status === "ok";
   const isError = status === "error";
   const recipient = aan || "info@democratischzaanstad.nl";
@@ -35,29 +40,25 @@ export function ContactForm({
           <CheckCircle2 className="h-8 w-8" aria-hidden="true" />
         </div>
         <h3 className="mt-5 text-2xl font-extrabold text-[#174734]">
-          Bedankt voor je bericht{naam ? `, ${naam}` : ""}!
+          {f.successTitle}
+          {naam ? `, ${naam}` : ""}!
         </h3>
         <p className="mx-auto mt-3 max-w-md text-base leading-relaxed text-[#55615C]">
-          Je bericht is goed ontvangen voor{" "}
-          <strong className="text-[#1A2420]">{recipient}</strong>. Wij nemen zo
-          spoedig mogelijk — uiterlijk binnen twee werkdagen — contact met je op.
+          {f.successBodyBefore}{" "}
+          <strong className="text-[#1A2420]">{recipient}</strong>.{" "}
+          {f.successBodyAfter}
         </p>
         {modus === "preview" && (
           <p className="mx-auto mt-4 max-w-lg rounded-xl border border-[#FE5000]/25 bg-[#FE5000]/[0.06] px-4 py-2.5 text-xs leading-relaxed text-[#1A2420]">
-            <strong>Preview-modus actief:</strong> het formulier en de validatie
-            werken volledig. Zodra SMTP of Resend in{" "}
-            <code className="rounded bg-black/5 px-1 py-0.5 font-mono text-[11px]">
-              .env.local
-            </code>{" "}
-            is ingesteld, wordt het bericht direct per e-mail afgeleverd.
+            {f.previewNote}
           </p>
         )}
         <div className="mt-6">
           <Link
-            href="/contact#contactformulier"
+            href={localizePath("/contact#contactformulier", locale)}
             className="inline-flex items-center justify-center rounded-xl border-2 border-[#174734] bg-white px-5 py-2.5 text-sm font-bold text-[#174734] transition hover:border-[#FE5000] hover:bg-[#FE5000] hover:text-white"
           >
-            Nog een bericht versturen
+            {f.sendAnother}
           </Link>
         </div>
       </div>
@@ -71,13 +72,12 @@ export function ContactForm({
       method="POST"
       className="scroll-mt-28 rounded-3xl bg-white p-6 shadow-sm ring-1 ring-black/8 sm:p-9"
     >
+      <input type="hidden" name="locale" value={locale} />
+
       <h2 className="text-2xl font-extrabold tracking-tight text-[#174734]">
-        Stuur ons een bericht
+        {f.heading}
       </h2>
-      <p className="mt-1.5 text-sm text-[#55615C]">
-        Heb je een vraag, tip voor je dorp of wijk of wil je kennismaken? Vul
-        het formulier in.
-      </p>
+      <p className="mt-1.5 text-sm text-[#55615C]">{f.intro}</p>
 
       {/* Verborgen honeypot-veld tegen geautomatiseerde spam */}
       <div className="hidden" aria-hidden="true">
@@ -100,10 +100,7 @@ export function ContactForm({
             className="mt-0.5 h-5 w-5 shrink-0 text-[#FE5000]"
             aria-hidden="true"
           />
-          <span>
-            {fout ||
-              "Niet alle verplichte velden zijn correct ingevuld. Probeer het nog eens."}
-          </span>
+          <span>{fout || f.defaultError}</span>
         </div>
       )}
 
@@ -113,7 +110,7 @@ export function ContactForm({
             htmlFor="contact-naam"
             className="block text-sm font-semibold text-[#1A2420]"
           >
-            Naam <span className="text-[#FE5000]">*</span>
+            {f.name} <span className="text-[#FE5000]">*</span>
           </label>
           <input
             id="contact-naam"
@@ -123,7 +120,7 @@ export function ContactForm({
             minLength={2}
             maxLength={120}
             autoComplete="name"
-            placeholder="Je voor- en achternaam"
+            placeholder={f.namePlaceholder}
             className={INPUT_CLASS}
           />
         </div>
@@ -133,7 +130,7 @@ export function ContactForm({
             htmlFor="contact-email"
             className="block text-sm font-semibold text-[#1A2420]"
           >
-            E-mailadres <span className="text-[#FE5000]">*</span>
+            {f.email} <span className="text-[#FE5000]">*</span>
           </label>
           <input
             id="contact-email"
@@ -142,7 +139,7 @@ export function ContactForm({
             required
             maxLength={200}
             autoComplete="email"
-            placeholder="naam@voorbeeld.nl"
+            placeholder={f.emailPlaceholder}
             className={INPUT_CLASS}
           />
         </div>
@@ -153,7 +150,7 @@ export function ContactForm({
           htmlFor="contact-onderwerp"
           className="block text-sm font-semibold text-[#1A2420]"
         >
-          Onderwerp <span className="text-[#FE5000]">*</span>
+          {f.subject} <span className="text-[#FE5000]">*</span>
         </label>
         <input
           id="contact-onderwerp"
@@ -162,7 +159,7 @@ export function ContactForm({
           required
           minLength={3}
           maxLength={200}
-          placeholder="Bijv. Vraag over verkeer in Krommenie"
+          placeholder={f.subjectPlaceholder}
           className={INPUT_CLASS}
         />
       </div>
@@ -172,7 +169,7 @@ export function ContactForm({
           htmlFor="contact-bericht"
           className="block text-sm font-semibold text-[#1A2420]"
         >
-          Bericht <span className="text-[#FE5000]">*</span>
+          {f.message} <span className="text-[#FE5000]">*</span>
         </label>
         <textarea
           id="contact-bericht"
@@ -181,7 +178,7 @@ export function ContactForm({
           required
           minLength={10}
           maxLength={5000}
-          placeholder="Waarmee kunnen wij je helpen?"
+          placeholder={f.messagePlaceholder}
           className={INPUT_CLASS}
         />
       </div>
@@ -189,7 +186,7 @@ export function ContactForm({
       <div className="mt-6 flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
         <p className="inline-flex items-center gap-1.5 text-xs text-[#55615C]">
           <Lock className="h-3.5 w-3.5 shrink-0 text-[#174734]" aria-hidden="true" />
-          <span>Je gegevens worden vertrouwelijk en AVG-proof behandeld.</span>
+          <span>{f.privacyNote}</span>
         </p>
 
         <button
@@ -197,7 +194,7 @@ export function ContactForm({
           className="inline-flex w-full shrink-0 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-[#174734] px-7 py-3.5 text-sm font-bold text-white shadow-sm transition hover:bg-[#FE5000] sm:w-auto"
         >
           <Send className="h-4 w-4" aria-hidden="true" />
-          <span>Verstuur bericht</span>
+          <span>{f.submit}</span>
         </button>
       </div>
     </form>

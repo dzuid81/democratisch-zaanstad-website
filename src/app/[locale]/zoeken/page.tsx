@@ -1,36 +1,56 @@
 import React from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { notFound } from "next/navigation";
 import { ArrowRight, FileText, Newspaper, Search, Users } from "lucide-react";
-import { formatDutchDate } from "@/lib/format";
+import {
+  getAlternateLanguages,
+  isLocale,
+  localizePath,
+  type Locale,
+} from "@/i18n/config";
+import { getMessages, translateCategory } from "@/i18n/messages";
+import { formatDate } from "@/lib/format";
 import { searchSiteContent } from "@/sanity/lib/fetch";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
-  title: "Zoeken",
-  description:
-    "Zoek in alle standpunten, nieuwsberichten en teamleden van Democratisch Zaanstad.",
-};
-
 interface ZoekenPageProps {
+  params: Promise<{ locale: string }>;
   searchParams: Promise<{ q?: string }>;
 }
 
-const SUGGESTIES = [
-  "Zaanse Schans",
-  "wonen",
-  "verkeer",
-  "groen",
-  "Krommenie",
-  "veiligheid",
-];
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale: raw } = await params;
+  const locale: Locale = isLocale(raw) ? raw : "nl";
+  const m = getMessages(locale);
 
-export default async function ZoekenPage({ searchParams }: ZoekenPageProps) {
+  return {
+    title: m.search.metaTitle,
+    description: m.search.metaDescription,
+    alternates: {
+      canonical: localizePath("/zoeken", locale),
+      ...getAlternateLanguages("/zoeken"),
+    },
+  };
+}
+
+export default async function ZoekenPage({
+  params,
+  searchParams,
+}: ZoekenPageProps) {
+  const { locale } = await params;
+  if (!isLocale(locale)) notFound();
+
+  const m = getMessages(locale);
   const { q = "" } = await searchParams;
   const query = typeof q === "string" ? q.trim() : "";
 
-  const searchResult = await searchSiteContent(query);
+  const searchResult = await searchSiteContent(query, undefined, locale);
   const {
     standpunten: matchedStandpunten,
     nieuws: matchedNieuws,
@@ -49,19 +69,19 @@ export default async function ZoekenPage({ searchParams }: ZoekenPageProps) {
               id="zoeken-kop"
               className="text-3xl font-bold tracking-tight text-[#174734] sm:text-4xl"
             >
-              Zoeken op de website
+              {m.search.heading}
             </h1>
             <p className="mt-3 text-base text-[#55615C] sm:text-lg">
-              Zoek direct in al onze standpunten, nieuwsberichten en teamleden.
+              {m.search.subheading}
             </p>
           </div>
 
-          {/* Native HTML GET-formulier: werkt altijd, zowel mét als zonder JavaScript */}
+          {/* Native HTML GET-formulier */}
           <form
-            action="/zoeken"
+            action={localizePath("/zoeken", locale)}
             method="GET"
             role="search"
-            aria-label="Zoek op Democratisch Zaanstad"
+            aria-label={m.search.dialogAria}
             className="mt-8 flex flex-col gap-3 sm:flex-row"
           >
             <div className="relative flex-1">
@@ -70,14 +90,14 @@ export default async function ZoekenPage({ searchParams }: ZoekenPageProps) {
                 aria-hidden="true"
               />
               <label htmlFor="zoeken-pagina-input" className="sr-only">
-                Zoekterm
+                {m.search.inputLabel}
               </label>
               <input
                 id="zoeken-pagina-input"
                 name="q"
                 type="search"
                 defaultValue={query}
-                placeholder="Zoek op onderwerp, wijk, nieuws, persoon of standpunt..."
+                placeholder={m.search.placeholder}
                 className="w-full rounded-xl border-2 border-[#174734]/20 bg-[#FAF8F5] py-3.5 pr-4 pl-12 text-base text-[#1A2420] placeholder:text-[#55615C]/70 focus:border-[#174734] focus:bg-white focus:outline-none"
               />
             </div>
@@ -86,17 +106,19 @@ export default async function ZoekenPage({ searchParams }: ZoekenPageProps) {
               className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#174734] px-7 py-3.5 text-base font-bold text-white shadow-sm transition hover:bg-[#FE5000]"
             >
               <Search className="h-4 w-4" aria-hidden="true" />
-              <span>Zoeken</span>
+              <span>{m.search.submit}</span>
             </button>
           </form>
 
           {/* Snelle zoeksuggesties */}
           <div className="mt-4 flex flex-wrap items-center justify-center gap-2 text-sm">
-            <span className="font-medium text-[#55615C]">Suggesties:</span>
-            {SUGGESTIES.map((term) => (
+            <span className="font-medium text-[#55615C]">
+              {m.search.suggestionsLabel}
+            </span>
+            {m.search.suggestions.map((term) => (
               <Link
                 key={term}
-                href={`/zoeken?q=${encodeURIComponent(term)}`}
+                href={localizePath(`/zoeken?q=${encodeURIComponent(term)}`, locale)}
                 className="rounded-full bg-[#F6F3EE] px-3.5 py-1 text-xs font-semibold text-[#174734] transition hover:bg-[#FE5000] hover:text-white"
               >
                 {term}
@@ -109,24 +131,21 @@ export default async function ZoekenPage({ searchParams }: ZoekenPageProps) {
             {query ? (
               <p className="mb-6 text-sm font-semibold text-[#55615C]">
                 {totalCount === 1
-                  ? `1 resultaat gevonden voor "${query}"`
-                  : `${totalCount} resultaten gevonden voor "${query}"`}
+                  ? `${m.search.resultsSingle} "${query}"`
+                  : `${totalCount} ${m.search.resultsPlural} "${query}"`}
               </p>
             ) : (
               <p className="mb-6 text-xs font-bold tracking-wider text-[#55615C] uppercase">
-                Populaire standpunten en recent nieuws
+                {m.search.popularStandpuntenLabel}
               </p>
             )}
 
             {query && totalCount === 0 ? (
               <div className="rounded-2xl bg-[#F6F3EE] p-10 text-center">
                 <p className="text-lg font-bold text-[#1A2420]">
-                  Geen resultaten gevonden voor &ldquo;{query}&rdquo;
+                  {m.search.noResults} &ldquo;{query}&rdquo;
                 </p>
-                <p className="mt-2 text-sm text-[#55615C]">
-                  Probeer een ander trefwoord, zoals <em>Zaanse Schans</em>, <em>wonen</em>,{" "}
-                  <em>verkeer</em> of een wijknaam zoals <em>Krommenie</em>.
-                </p>
+                <p className="mt-2 text-sm text-[#55615C]">{m.search.tryAgain}</p>
               </div>
             ) : (
               <div className="space-y-10">
@@ -134,13 +153,13 @@ export default async function ZoekenPage({ searchParams }: ZoekenPageProps) {
                   <div>
                     <h2 className="mb-3 flex items-center gap-2 text-xs font-bold tracking-wider text-[#174734] uppercase">
                       <FileText className="h-4 w-4 text-[#FE5000]" aria-hidden="true" />
-                      Standpunten ({matchedStandpunten.length})
+                      {m.search.positions} ({matchedStandpunten.length})
                     </h2>
                     <ul className="space-y-3">
                       {matchedStandpunten.map((s) => (
                         <li key={s._id}>
                           <Link
-                            href={`/standpunten?thema=${s.slug}`}
+                            href={localizePath(`/standpunten?thema=${s.slug}`, locale)}
                             className="group flex items-center justify-between gap-4 rounded-2xl border border-black/5 bg-[#FAF8F5] px-5 py-4 transition hover:border-[#FE5000]/40 hover:bg-[#F6F3EE]"
                           >
                             <div>
@@ -166,22 +185,22 @@ export default async function ZoekenPage({ searchParams }: ZoekenPageProps) {
                   <div>
                     <h2 className="mb-3 flex items-center gap-2 text-xs font-bold tracking-wider text-[#174734] uppercase">
                       <Newspaper className="h-4 w-4 text-[#FE5000]" aria-hidden="true" />
-                      Nieuwsberichten ({matchedNieuws.length})
+                      {m.search.news} ({matchedNieuws.length})
                     </h2>
                     <ul className="space-y-3">
                       {matchedNieuws.map((n) => (
                         <li key={n._id}>
                           <Link
-                            href={`/nieuws/${n.slug}`}
+                            href={localizePath(`/nieuws/${n.slug}`, locale)}
                             className="group flex items-center justify-between gap-4 rounded-2xl border border-black/5 bg-[#FAF8F5] px-5 py-4 transition hover:border-[#FE5000]/40 hover:bg-[#F6F3EE]"
                           >
                             <div>
                               <div className="flex items-center gap-2">
                                 <span className="rounded bg-[#174734]/10 px-2 py-0.5 text-[11px] font-semibold text-[#174734]">
-                                  {n.categorie}
+                                  {translateCategory(n.categorie, locale)}
                                 </span>
                                 <span className="text-xs text-[#55615C]">
-                                  {formatDutchDate(n.datum)}
+                                  {formatDate(n.datum, locale)}
                                 </span>
                               </div>
                               <p className="mt-1 font-bold text-[#1A2420] group-hover:text-[#FE5000]">
@@ -208,13 +227,13 @@ export default async function ZoekenPage({ searchParams }: ZoekenPageProps) {
                   <div>
                     <h2 className="mb-3 flex items-center gap-2 text-xs font-bold tracking-wider text-[#174734] uppercase">
                       <Users className="h-4 w-4 text-[#FE5000]" aria-hidden="true" />
-                      Onze mensen ({matchedLeden.length})
+                      {m.search.people} ({matchedLeden.length})
                     </h2>
                     <ul className="space-y-3">
                       {matchedLeden.map((l) => (
                         <li key={l._id}>
                           <Link
-                            href={`/onze-mensen/${l.slug}`}
+                            href={localizePath(`/onze-mensen/${l.slug}`, locale)}
                             className="group flex items-center justify-between gap-4 rounded-2xl border border-black/5 bg-[#FAF8F5] px-5 py-4 transition hover:border-[#FE5000]/40 hover:bg-[#F6F3EE]"
                           >
                             <div>
