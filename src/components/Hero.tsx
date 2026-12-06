@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, MapPin } from "lucide-react";
@@ -12,9 +12,100 @@ interface HeroProps {
   settings: SiteInstellingen;
 }
 
+const SLIDE_INTERVAL_MS = 6000;
+const FADE_CLEANUP_MS = 1350;
+
+const HERO_SLIDES = [
+  {
+    src: "/images/hero/hero-zaanstad-1.webp",
+    positionClass: "object-[50%_62%] sm:object-[50%_60%]",
+    zoomClass: "animate-hero-zoom-in",
+  },
+  {
+    src: "/images/hero/hero-zaanstad-2.webp",
+    positionClass: "object-[58%_45%] sm:object-[52%_45%]",
+    zoomClass: "animate-hero-zoom-out",
+  },
+  {
+    src: "/images/hero/hero-zaanstad-3.webp",
+    positionClass: "object-[50%_50%] sm:object-[50%_48%]",
+    zoomClass: "animate-hero-zoom-in",
+  },
+  {
+    src: "/images/hero/hero-zaanstad-4.webp",
+    positionClass: "object-[46%_58%] sm:object-[46%_56%]",
+    zoomClass: "animate-hero-zoom-out",
+  },
+  {
+    src: "/images/hero/hero-zaanstad-5.webp",
+    positionClass: "object-[50%_45%] sm:object-[50%_44%]",
+    zoomClass: "animate-hero-zoom-in",
+  },
+] as const;
+
 export function Hero({ settings }: HeroProps) {
   const locale = useLocale();
   const m = useMessages();
+  const [slideState, setSlideState] = useState<{
+    current: number;
+    previous: number | null;
+  }>({ current: 0, previous: null });
+
+  useEffect(() => {
+    const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+    if (motionQuery.matches) return;
+
+    let intervalId: ReturnType<typeof setInterval> | null = null;
+    let cleanupTimeoutId: ReturnType<typeof setTimeout> | null = null;
+
+    const advanceSlide = () => {
+      if (document.hidden) return;
+      setSlideState((prev) => ({
+        current: (prev.current + 1) % HERO_SLIDES.length,
+        previous: prev.current,
+      }));
+      if (cleanupTimeoutId) clearTimeout(cleanupTimeoutId);
+      cleanupTimeoutId = setTimeout(() => {
+        setSlideState((prev) => ({ ...prev, previous: null }));
+      }, FADE_CLEANUP_MS);
+    };
+
+    const startTimer = () => {
+      if (intervalId) clearInterval(intervalId);
+      intervalId = setInterval(advanceSlide, SLIDE_INTERVAL_MS);
+    };
+
+    const handleVisibility = () => {
+      if (document.hidden) {
+        if (intervalId) {
+          clearInterval(intervalId);
+          intervalId = null;
+        }
+      } else {
+        startTimer();
+      }
+    };
+
+    const handleMotionChange = (e: MediaQueryListEvent) => {
+      if (e.matches && intervalId) {
+        clearInterval(intervalId);
+        intervalId = null;
+      } else if (!e.matches && !document.hidden) {
+        startTimer();
+      }
+    };
+
+    startTimer();
+    document.addEventListener("visibilitychange", handleVisibility);
+    motionQuery.addEventListener("change", handleMotionChange);
+
+    return () => {
+      if (intervalId) clearInterval(intervalId);
+      if (cleanupTimeoutId) clearTimeout(cleanupTimeoutId);
+      document.removeEventListener("visibilitychange", handleVisibility);
+      motionQuery.removeEventListener("change", handleMotionChange);
+    };
+  }, []);
 
   return (
     <section
@@ -23,19 +114,47 @@ export function Hero({ settings }: HeroProps) {
     >
       <h1 className="sr-only">{m.hero.srHeading}</h1>
 
-      {/* Zaanstad-panoramafoto uitgelijnd op de menubalk (max-w-7xl) met strak afgeronde hoeken */}
+      {/* Zaanstad-fotoreeks uitgelijnd op de menubalk (max-w-7xl) met zachte crossfade en subtiele Ken Burns-beweging */}
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="relative h-[290px] w-full overflow-hidden rounded-2xl bg-[#F6F3EE] shadow-[0_16px_40px_rgba(23,71,52,0.12)] sm:h-[420px] sm:rounded-3xl md:h-[490px] lg:h-[560px] xl:h-[620px]">
-          <Image
-            src="/images/hero-zaanstad.webp"
-            alt={m.hero.imageAlt}
-            fill
-            priority
-            sizes="(max-width: 1280px) 100vw, 1216px"
-            className="object-cover object-[72%_18%] sm:object-[50%_15%]"
-          />
+        <div className="relative h-[290px] w-full overflow-hidden rounded-2xl bg-[#174734]/10 shadow-[0_16px_40px_rgba(23,71,52,0.12)] sm:h-[420px] sm:rounded-3xl md:h-[490px] lg:h-[560px] xl:h-[620px]">
+          {HERO_SLIDES.map((slide, index) => {
+            const isCurrent = index === slideState.current;
+            const isPrevious = index === slideState.previous;
+            const isAnimating = isCurrent || isPrevious;
+            const altText = m.hero.slideAlts[index] ?? m.hero.imageAlt;
+
+            return (
+              <div
+                key={slide.src}
+                aria-hidden={!isCurrent}
+                className={`absolute inset-0 ${
+                  isCurrent
+                    ? "z-10 opacity-100 transition-opacity duration-[1200ms] ease-in-out"
+                    : isPrevious
+                      ? "z-[5] opacity-100"
+                      : "z-0 opacity-0 pointer-events-none"
+                }`}
+              >
+                <div
+                  className={`relative h-full w-full ${
+                    isAnimating ? slide.zoomClass : ""
+                  }`}
+                >
+                  <Image
+                    src={slide.src}
+                    alt={altText}
+                    fill
+                    priority={index === 0}
+                    loading="eager"
+                    sizes="(max-width: 1280px) 100vw, 1216px"
+                    className={`object-cover ${slide.positionClass}`}
+                  />
+                </div>
+              </div>
+            );
+          })}
           <div
-            className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-black/18 to-transparent"
+            className="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-24 bg-gradient-to-t from-black/18 to-transparent"
             aria-hidden="true"
           />
         </div>

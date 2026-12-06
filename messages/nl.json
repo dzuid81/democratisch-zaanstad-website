@@ -26,7 +26,14 @@
   "hero": {
     "sectionAria": "Welkom bij Democratisch Zaanstad",
     "srHeading": "Democratisch Zaanstad — Gewoon Gezond Verstand",
-    "imageAlt": "Zaanse molens langs de Zaan onder een heldere blauwe lucht in Zaanstad",
+    "imageAlt": "Karakteristieke groene Zaanse houten huizen langs de Zaan in zonlicht",
+    "slideAlts": [
+      "Karakteristieke groene Zaanse houten huizen langs de Zaan onder een heldere blauwe lucht",
+      "Traditionele Zaanse ophaalbrug met houten huizen en weerspiegeling in het water",
+      "Groene Zaanse huisjes, bruggetje en molens aan het water onder een Hollandse wolkenlucht",
+      "Warm ochtendlicht over een Zaans weiland, houten bruggetje en molen in de verte",
+      "Luchtfoto van de Zaan met de karakteristieke rij groene Zaanse gevels aan het water"
+    ],
     "ctaPerPlace": "Bekijk onze standpunten per plaats"
   },
   "newsCarousel": {

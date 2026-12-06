@@ -71,8 +71,39 @@ h6 {
   will-change: transform;
 }
 
+/* Subtiele Ken Burns-beweging voor de hero-fotoreeks (7.6s > 6s interval + 1.2s fade-out = nul terugspringen) */
+@keyframes dzHeroZoomIn {
+  0% {
+    transform: scale(1);
+  }
+  100% {
+    transform: scale(1.06);
+  }
+}
+
+@keyframes dzHeroZoomOut {
+  0% {
+    transform: scale(1.06);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.animate-hero-zoom-in {
+  animation: dzHeroZoomIn 7.6s linear forwards;
+  will-change: transform;
+}
+
+.animate-hero-zoom-out {
+  animation: dzHeroZoomOut 7.6s linear forwards;
+  will-change: transform;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .animate-cloud-drift {
+  .animate-cloud-drift,
+  .animate-hero-zoom-in,
+  .animate-hero-zoom-out {
     animation: none;
   }
   html {

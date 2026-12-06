@@ -26,7 +26,14 @@
   "hero": {
     "sectionAria": "Welcome to Democratisch Zaanstad",
     "srHeading": "Democratisch Zaanstad — Simply Common Sense",
-    "imageAlt": "Historic windmills along the river Zaan under a clear blue sky in Zaanstad",
+    "imageAlt": "Characteristic green wooden Zaanstad houses along the river Zaan in bright sunlight",
+    "slideAlts": [
+      "Characteristic green wooden Zaanstad houses along the river Zaan under a clear blue sky",
+      "Traditional Zaanstad drawbridge with wooden houses and reflections in the water",
+      "Green wooden Zaanstad houses, footbridge and windmills beside the water under Dutch clouds",
+      "Warm morning light over a Zaanstad meadow, wooden bridge and windmill in the distance",
+      "Aerial view of the river Zaan lined with iconic green Zaanstad waterfront houses"
+    ],
     "ctaPerPlace": "View our positions by village & area"
   },
   "newsCarousel": {
