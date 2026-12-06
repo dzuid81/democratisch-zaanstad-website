@@ -51,7 +51,12 @@ env:
     availability:
       - BUILD
       - RUNTIME
-
+  - variable: GEMINI_API_KEY
+    secret: GEMINI_API_KEY
+  - variable: SANITY_API_WRITE_TOKEN
+    secret: SANITY_API_WRITE_TOKEN
+  - variable: SANITY_TRANSLATE_WEBHOOK_SECRET
+    secret: SANITY_TRANSLATE_WEBHOOK_SECRET
   # ==========================================================================
   # LATERE KOPPELINGEN (uitgecommentarieerd zodat de eerste test-deploy direct slaagt)
   # Haal de # weg zodra je klaar bent voor het echte domein, e-mail, webhook of ClubCollect.
