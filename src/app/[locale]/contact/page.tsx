@@ -71,7 +71,7 @@ export default async function ContactPage({
           <div className="grid grid-cols-1 items-start gap-12 lg:grid-cols-12">
             {/* Linkerkolom: intro & directe gegevens */}
             <div className="lg:col-span-5">
-              <span className="inline-block rounded-full bg-[#FE5000]/10 px-3.5 py-1.5 text-xs font-bold tracking-wider text-[#FE5000] uppercase">
+              <span className="inline-block rounded-full bg-[#174734]/10 px-3.5 py-1.5 text-xs font-bold tracking-wider text-[#FE5000] uppercase">
                 {m.contactPage.eyebrow}
               </span>
               <h1
