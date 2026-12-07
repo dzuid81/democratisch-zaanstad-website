@@ -67,7 +67,7 @@ export default async function WordLidPage({
           <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-14">
             {/* Linkerkolom */}
             <div className="lg:col-span-6">
-              <span className="inline-block rounded-full bg-[#FE5000]/10 px-3.5 py-1.5 text-xs font-bold tracking-wider text-[#FE5000] uppercase">
+              <span className="inline-block rounded-full bg-[#174734]/10 px-3.5 py-1.5 text-xs font-bold tracking-wider text-[#174734] uppercase">
                 {m.wordLidPage.eyebrow}
               </span>
               <h1
