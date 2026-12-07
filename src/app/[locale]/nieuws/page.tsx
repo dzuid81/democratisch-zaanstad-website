@@ -46,7 +46,7 @@ export default async function NieuwsPage({ params }: PageProps) {
       <section aria-labelledby="nieuws-overzicht-kop" className="bg-white py-14 sm:py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="max-w-2xl">
-            <span className="inline-block rounded-full bg-[#174734]/10 px-3.5 py-1.5 text-xs font-bold tracking-wider text-[#FE5000] uppercase">
+            <span className="inline-block rounded-full bg-[#174734]/10 px-3.5 py-1.5 text-xs font-bold tracking-wider text-[#174734] uppercase">
               {m.nieuwsPage.eyebrow}
             </span>
             <h1
