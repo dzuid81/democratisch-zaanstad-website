@@ -102,7 +102,7 @@ export function DonationSection() {
           {/* Rechterkolom: witte kaart met ClubCollect-donatiemodule */}
           <div className="lg:col-span-6">
             <div className="overflow-hidden rounded-3xl border border-[#E4DED5] bg-white p-5 shadow-sm sm:p-7">
-              <div ref={containerRef} className="min-h-[420px]" />
+              <div ref={containerRef} className="min-h-[560px]" />
             </div>
           </div>
         </div>
