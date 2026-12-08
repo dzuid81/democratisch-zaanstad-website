@@ -247,11 +247,11 @@ export default async function StandpuntenPage({
               </div>
               <div className="relative z-10 -mt-20 aspect-[4/3] w-[54%] overflow-hidden rounded-xl bg-white shadow-xl ring-2 ring-white/80">
                 <Image
-                  src="/images/groepsfoto.jpg"
+                  src="/images/zaanse-huisje-avond-water.webp"
                   alt={
                     locale === "en"
-                      ? "Committed team of Democratisch Zaanstad"
-                      : "Betrokken team van Democratisch Zaanstad"
+                      ? "Traditional green Zaanse house reflected in the water at dusk with wooden bridge"
+                      : "Groen Zaans huisje weerspiegeld in het water bij avondschemering met bruggetje"
                   }
                   fill
                   sizes="(max-width: 1024px) 55vw, 260px"
