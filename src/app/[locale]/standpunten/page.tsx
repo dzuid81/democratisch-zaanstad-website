@@ -119,28 +119,28 @@ export default async function StandpuntenPage({
               <div className="flex flex-col gap-3.5 sm:gap-4">
                 <div className="relative h-[155px] overflow-hidden rounded-xl bg-[#F6F3EE] shadow-sm sm:h-[175px]">
                   <Image
-                    src="/images/zaanstad-wonen.jpg"
+                    src="/images/zaandam-houtbouw-centrum.webp"
                     alt={
                       locale === "en"
-                        ? "Affordable green residential neighbourhood in Zaanstad"
-                        : "Betaalbare en groene woonwijk in Zaanstad"
+                        ? "Traditional green wooden architecture in the centre of Zaandam"
+                        : "Karakteristieke groene Zaanse houtbouw in het centrum van Zaandam"
                     }
                     fill
                     sizes="(max-width: 1024px) 50vw, 280px"
-                    className="object-cover"
+                    className="object-cover object-center"
                   />
                 </div>
                 <div className="relative h-[240px] overflow-hidden rounded-xl bg-[#F6F3EE] shadow-sm sm:h-[275px]">
                   <Image
-                    src="/images/zaanstad-groen.jpg"
+                    src="/images/zaanse-schans-huisje-water.webp"
                     alt={
                       locale === "en"
-                        ? "Green polder landscape and cycle paths in Zaanstad"
-                        : "Groen polderlandschap en fietspaden in de Zaanstreek"
+                        ? "Traditional green Zaanse wooden house and bridge along the water"
+                        : "Groen Zaans houten huisje met bruggetje langs het water"
                     }
                     fill
                     sizes="(max-width: 1024px) 50vw, 280px"
-                    className="object-cover"
+                    className="object-cover object-center"
                   />
                 </div>
               </div>
@@ -148,28 +148,28 @@ export default async function StandpuntenPage({
               <div className="flex flex-col gap-3.5 sm:gap-4">
                 <div className="relative h-[240px] overflow-hidden rounded-xl bg-[#F6F3EE] shadow-sm sm:h-[275px]">
                   <Image
-                    src="/images/zaandam-centrum.jpg"
+                    src="/images/zaanse-molen-water.webp"
                     alt={
                       locale === "en"
-                        ? "Zaandam town centre with traditional green wooden architecture"
-                        : "Centrum van Zaandam met karakteristieke groene houtbouw"
+                        ? "Historic Zaanse windmill along the river Zaan"
+                        : "Historische Zaanse windmolen langs de Zaan"
                     }
                     fill
                     sizes="(max-width: 1024px) 50vw, 280px"
-                    className="object-cover"
+                    className="object-cover object-center"
                   />
                 </div>
                 <div className="relative h-[155px] overflow-hidden rounded-xl bg-[#F6F3EE] shadow-sm sm:h-[175px]">
                   <Image
-                    src="/images/zaanstad-buurt.jpg"
+                    src="/images/zaanse-schans-molens-zaan.webp"
                     alt={
                       locale === "en"
-                        ? "Vibrant local market with Zaanstad residents"
-                        : "Levendige lokale markt met inwoners van Zaanstad"
+                        ? "Green wooden windmill and waterfront along the river Zaan"
+                        : "Groene molenschuur en molens langs de rivier de Zaan"
                     }
                     fill
                     sizes="(max-width: 1024px) 50vw, 280px"
-                    className="object-cover"
+                    className="object-cover object-center"
                   />
                 </div>
               </div>
