@@ -1,5 +1,6 @@
 import React from "react";
 import { notFound } from "next/navigation";
+import { DonationSection } from "@/components/DonationSection";
 import { Hero } from "@/components/Hero";
 import { MemberCarousel } from "@/components/MemberCarousel";
 import { NewsCarousel } from "@/components/NewsCarousel";
@@ -35,6 +36,7 @@ export default async function HomePage({ params }: HomePageProps) {
       <PrioritiesGrid standpunten={standpunten} />
       <MemberCarousel leden={leden} />
       <SocialWhatsAppSection settings={settings} />
+      <DonationSection />
     </div>
   );
 }
