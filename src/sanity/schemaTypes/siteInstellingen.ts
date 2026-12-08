@@ -79,6 +79,14 @@ export const siteInstellingenType = defineType({
         defineField({ name: "linkedin", title: "LinkedIn URL", type: "url" }),
         defineField({ name: "youtube", title: "YouTube URL", type: "url" }),
         defineField({
+          name: "toonWhatsApp",
+          title: "WhatsApp tonen op de website",
+          description:
+            "Schakel in om het WhatsApp-onderdeel op de voorpagina en de WhatsApp-link op de contactpagina te tonen. Staat standaard uit.",
+          type: "boolean",
+          initialValue: false,
+        }),
+        defineField({
           name: "whatsappKanaal",
           title: "WhatsApp Kanaal URL",
           type: "url",

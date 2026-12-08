@@ -117,24 +117,26 @@ export default async function ContactPage({
                   </div>
                 </div>
 
-                <div className="flex items-start gap-3.5">
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#174734] text-white">
-                    <MessageCircle className="h-5 w-5" aria-hidden="true" />
-                  </span>
-                  <div>
-                    <p className="text-xs font-bold tracking-wider text-[#55615C] uppercase">
-                      {m.contactPage.whatsappLabel}
-                    </p>
-                    <a
-                      href={settings.socials.whatsappNummer || "https://wa.me/31612345678"}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="mt-0.5 block text-sm font-bold text-[#174734] underline decoration-[#FE5000] underline-offset-4 hover:text-[#FE5000]"
-                    >
-                      {m.contactPage.whatsappCta}
-                    </a>
+                {settings.socials.toonWhatsApp && (
+                  <div className="flex items-start gap-3.5">
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#174734] text-white">
+                      <MessageCircle className="h-5 w-5" aria-hidden="true" />
+                    </span>
+                    <div>
+                      <p className="text-xs font-bold tracking-wider text-[#55615C] uppercase">
+                        {m.contactPage.whatsappLabel}
+                      </p>
+                      <a
+                        href={settings.socials.whatsappNummer || "https://wa.me/31612345678"}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="mt-0.5 block text-sm font-bold text-[#174734] underline decoration-[#FE5000] underline-offset-4 hover:text-[#FE5000]"
+                      >
+                        {m.contactPage.whatsappCta}
+                      </a>
+                    </div>
                   </div>
-                </div>
+                )}
               </div>
             </div>
 
