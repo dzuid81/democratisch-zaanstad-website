@@ -15,7 +15,7 @@ import { LocaleProvider } from "@/i18n/LocaleContext";
 import { getMessages } from "@/i18n/messages";
 import { getMetadataBase } from "@/lib/siteUrl";
 import {
-  getNieuwsberichten,
+  getRecentNieuwsberichten,
   getSiteInstellingen,
   getStandpunten,
 } from "@/sanity/lib/fetch";
@@ -108,7 +108,7 @@ export default async function LocaleRootLayout({
 
   const [settings, nieuws, standpunten] = await Promise.all([
     getSiteInstellingen(locale),
-    getNieuwsberichten(locale),
+    getRecentNieuwsberichten(locale, 3),
     getStandpunten(locale),
   ]);
 
@@ -118,9 +118,6 @@ export default async function LocaleRootLayout({
       data-scroll-behavior="smooth"
       className={`${googleSans.variable} ${googleSansFlex.variable}`}
     >
-      <head>
-        <script async src="https://app.clubcollect.com/widgets.js" />
-      </head>
       <body className="min-h-screen bg-white text-[#1A2420] antialiased">
         <LocaleProvider locale={locale}>
           <div className="flex min-h-screen flex-col">

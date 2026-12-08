@@ -25,7 +25,7 @@ export function SocialWhatsAppSection({ settings }: SocialWhatsAppSectionProps) 
         >
           <div className="relative overflow-hidden rounded-3xl bg-[#174734] shadow-xl">
             <Image
-              src="/images/zaanstad-luchtfoto.jpg"
+              src="/images/zaanstad-luchtfoto.webp"
               alt={m.social.facebookImageAlt}
               fill
               sizes="(max-width: 1280px) 100vw, 1216px"

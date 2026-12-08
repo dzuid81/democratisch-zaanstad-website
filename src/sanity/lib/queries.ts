@@ -74,6 +74,36 @@ export function getNieuwsQuery(locale: Locale): string {
   }`;
 }
 
+export function getRecentNieuwsQuery(locale: Locale, limit: number): string {
+  const safeLimit = Math.max(1, Math.floor(limit));
+  if (locale === "en") {
+    return `*[_type == "nieuwsbericht"] | order(datum desc)[0...${safeLimit}] {
+      _id,
+      "titel": coalesce(titel_en, titel),
+      "slug": slug.current,
+      datum,
+      categorie,
+      "afbeelding": afbeelding.asset->url,
+      "afbeeldingAlt": coalesce(afbeeldingAlt_en, afbeelding.alt, titel_en, titel),
+      "samenvatting": coalesce(samenvatting_en, samenvatting),
+      auteur,
+      "isFallbackToDutch": !defined(titel_en)
+    }`;
+  }
+
+  return `*[_type == "nieuwsbericht"] | order(datum desc)[0...${safeLimit}] {
+    _id,
+    titel,
+    "slug": slug.current,
+    datum,
+    categorie,
+    "afbeelding": afbeelding.asset->url,
+    "afbeeldingAlt": coalesce(afbeelding.alt, titel),
+    samenvatting,
+    auteur
+  }`;
+}
+
 export function getNieuwsSearchIndexQuery(locale: Locale): string {
   if (locale === "en") {
     return `*[_type == "nieuwsbericht"] | order(datum desc) {

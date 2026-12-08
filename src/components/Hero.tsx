@@ -50,10 +50,17 @@ export function Hero({ settings }: HeroProps) {
     current: number;
     previous: number | null;
   }>({ current: 0, previous: null });
+  const [preloadRest, setPreloadRest] = useState(false);
 
   useEffect(() => {
+    const preloadTimer = setTimeout(() => {
+      setPreloadRest(true);
+    }, 900);
+
     const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
-    if (motionQuery.matches) return;
+    if (motionQuery.matches) {
+      return () => clearTimeout(preloadTimer);
+    }
 
     let intervalId: ReturnType<typeof setInterval> | null = null;
     let cleanupTimeoutId: ReturnType<typeof setTimeout> | null = null;
@@ -100,6 +107,7 @@ export function Hero({ settings }: HeroProps) {
     motionQuery.addEventListener("change", handleMotionChange);
 
     return () => {
+      clearTimeout(preloadTimer);
       if (intervalId) clearInterval(intervalId);
       if (cleanupTimeoutId) clearTimeout(cleanupTimeoutId);
       document.removeEventListener("visibilitychange", handleVisibility);
@@ -118,6 +126,7 @@ export function Hero({ settings }: HeroProps) {
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="relative h-[290px] w-full overflow-hidden rounded-2xl bg-[#174734]/10 shadow-[0_16px_40px_rgba(23,71,52,0.12)] sm:h-[420px] sm:rounded-3xl md:h-[490px] lg:h-[560px] xl:h-[620px]">
           {HERO_SLIDES.map((slide, index) => {
+            if (index > 0 && !preloadRest) return null;
             const isCurrent = index === slideState.current;
             const isPrevious = index === slideState.previous;
             const isAnimating = isCurrent || isPrevious;

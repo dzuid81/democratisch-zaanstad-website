@@ -1,3 +1,4 @@
+import { cache } from "react";
 import {
   mockFaqItems,
   mockLeden,
@@ -24,6 +25,7 @@ import {
   getNieuwsBySlugQuery,
   getNieuwsQuery,
   getNieuwsSearchIndexQuery,
+  getRecentNieuwsQuery,
   getSiteInstellingenQuery,
   getStandpuntenQuery,
 } from "./queries";
@@ -121,9 +123,9 @@ const DEFAULT_EN_BANNERS = {
   },
 };
 
-export async function getSiteInstellingen(
+export const getSiteInstellingen = cache(async (
   locale: Locale = "nl"
-): Promise<SiteInstellingen> {
+): Promise<SiteInstellingen> => {
   const defaultSettings: SiteInstellingen =
     locale === "en"
       ? {
@@ -176,7 +178,34 @@ export async function getSiteInstellingen(
   } catch {
     return defaultSettings;
   }
-}
+});
+
+export const getRecentNieuwsberichten = cache(async (
+  locale: Locale = "nl",
+  limit: number = 8
+): Promise<Nieuwsbericht[]> => {
+  const fallback = mockNieuwsberichten.slice(0, limit).map((n) => ({
+    ...n,
+    isFallbackToDutch: locale === "en",
+  }));
+  if (!client) return fallback;
+  try {
+    const data = await client.fetch<Array<Omit<Nieuwsbericht, "inhoud">>>(
+      getRecentNieuwsQuery(locale, limit),
+      {},
+      { next: { revalidate: 60 } }
+    );
+    if (!data || data.length === 0) return fallback;
+    return data.map((item) => ({
+      ...item,
+      afbeelding: item.afbeelding || "/images/zaandam-centrum.jpg",
+      afbeeldingAlt: item.afbeeldingAlt || item.titel,
+      inhoud: [],
+    }));
+  } catch {
+    return fallback;
+  }
+});
 
 export async function getNieuwsberichten(
   locale: Locale = "nl"
@@ -433,9 +462,9 @@ export async function getNieuwsberichtBySlug(
   }
 }
 
-export async function getStandpunten(
+export const getStandpunten = cache(async (
   locale: Locale = "nl"
-): Promise<Standpunt[]> {
+): Promise<Standpunt[]> => {
   const fallback = mockStandpunten.map((s) => ({
     ...s,
     isFallbackToDutch: locale === "en",
@@ -464,7 +493,7 @@ export async function getStandpunten(
   } catch {
     return fallback;
   }
-}
+});
 
 export async function getLeden(locale: Locale = "nl"): Promise<Lid[]> {
   const fallback = mockLeden.map((l) => ({

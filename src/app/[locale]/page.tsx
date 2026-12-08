@@ -9,7 +9,7 @@ import { SocialWhatsAppSection } from "@/components/SocialWhatsAppSection";
 import { isLocale } from "@/i18n/config";
 import {
   getLeden,
-  getNieuwsberichten,
+  getRecentNieuwsberichten,
   getSiteInstellingen,
   getStandpunten,
 } from "@/sanity/lib/fetch";
@@ -24,7 +24,7 @@ export default async function HomePage({ params }: HomePageProps) {
 
   const [settings, nieuws, standpunten, leden] = await Promise.all([
     getSiteInstellingen(locale),
-    getNieuwsberichten(locale),
+    getRecentNieuwsberichten(locale, 8),
     getStandpunten(locale),
     getLeden(locale),
   ]);
