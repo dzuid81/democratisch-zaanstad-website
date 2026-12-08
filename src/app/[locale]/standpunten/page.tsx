@@ -161,11 +161,11 @@ export default async function StandpuntenPage({
                 </div>
                 <div className="relative h-[155px] overflow-hidden rounded-xl bg-[#F6F3EE] shadow-sm sm:h-[175px]">
                   <Image
-                    src="/images/zaanse-schans-molens-zaan.webp"
+                    src="/images/zaanse-huisjes-weide.webp"
                     alt={
                       locale === "en"
-                        ? "Green wooden windmill and waterfront along the river Zaan"
-                        : "Groene molenschuur en molens langs de rivier de Zaan"
+                        ? "Traditional green Zaanse wooden houses and meadow with visitors"
+                        : "Groene Zaanse houten huisjes langs een groene weide in Zaanstad"
                     }
                     fill
                     sizes="(max-width: 1024px) 50vw, 280px"
