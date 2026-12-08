@@ -2,7 +2,7 @@
 
 import React, { useEffect, useRef } from "react";
 import { Check } from "lucide-react";
-import { useMessages } from "@/i18n/LocaleContext";
+import { useLocale, useMessages } from "@/i18n/LocaleContext";
 
 const CLUBCOLLECT_WIDGET_SCRIPT = "https://app.clubcollect.com/widgets.js";
 
@@ -17,6 +17,7 @@ declare global {
 }
 
 export function DonationSection() {
+  const locale = useLocale();
   const m = useMessages();
   const containerRef = useRef<HTMLDivElement>(null);
 
@@ -24,11 +25,13 @@ export function DonationSection() {
     const container = containerRef.current;
     if (!container) return;
 
+    const widgetPath = locale === "en" ? "en/dz/donaties" : "nl/dz/donaties";
+
     container.innerHTML = "";
     const widget = document.createElement("clubcollect-widget");
     widget.setAttribute("force-display", "true");
     widget.setAttribute("type", "form-page");
-    widget.setAttribute("path", "nl/dz/donaties");
+    widget.setAttribute("path", widgetPath);
     container.appendChild(widget);
 
     const initWidget = () => {
@@ -59,7 +62,7 @@ export function DonationSection() {
     return () => {
       container.innerHTML = "";
     };
-  }, []);
+  }, [locale]);
 
   return (
     <section
