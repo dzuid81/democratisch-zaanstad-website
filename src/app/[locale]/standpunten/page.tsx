@@ -119,15 +119,15 @@ export default async function StandpuntenPage({
               <div className="flex flex-col gap-3.5 sm:gap-4">
                 <div className="relative h-[155px] overflow-hidden rounded-xl bg-[#F6F3EE] shadow-sm sm:h-[175px]">
                   <Image
-                    src="/images/zaandam-houtbouw-centrum.webp"
+                    src="/images/zaanse-gevels-wapens.webp"
                     alt={
                       locale === "en"
-                        ? "Traditional green wooden architecture in the centre of Zaandam"
-                        : "Karakteristieke groene Zaanse houtbouw in het centrum van Zaandam"
+                        ? "Traditional green Zaanse gables with historic village coats of arms"
+                        : "Groene Zaanse gevels met historische dorpswapens in Zaanstad"
                     }
                     fill
                     sizes="(max-width: 1024px) 50vw, 280px"
-                    className="object-cover object-center"
+                    className="object-cover object-top"
                   />
                 </div>
                 <div className="relative h-[240px] overflow-hidden rounded-xl bg-[#F6F3EE] shadow-sm sm:h-[275px]">
