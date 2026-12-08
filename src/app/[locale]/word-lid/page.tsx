@@ -17,14 +17,6 @@ export const dynamic = "force-dynamic";
 
 interface WordLidPageProps {
   params: Promise<{ locale: string }>;
-  searchParams: Promise<{
-    status?: string;
-    fout?: string;
-    naam?: string;
-    betaalmethode?: string;
-    modus?: string;
-    ref?: string;
-  }>;
 }
 
 export async function generateMetadata({
@@ -46,18 +38,12 @@ export async function generateMetadata({
   };
 }
 
-export default async function WordLidPage({
-  params,
-  searchParams,
-}: WordLidPageProps) {
+export default async function WordLidPage({ params }: WordLidPageProps) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
 
   const m = getMessages(locale);
-  const [settings, sp] = await Promise.all([
-    getSiteInstellingen(locale),
-    searchParams,
-  ]);
+  const settings = await getSiteInstellingen(locale);
 
   return (
     <div className="pt-[82px] sm:pt-[104px]">
@@ -183,16 +169,7 @@ export default async function WordLidPage({
           </div>
 
           <div className="mt-10">
-            <WordLidForm
-              opzegEmail={settings.opzegEmail}
-              status={sp.status}
-              fout={sp.fout}
-              naam={sp.naam}
-              betaalmethode={sp.betaalmethode}
-              modus={sp.modus}
-              referentie={sp.ref}
-              locale={locale}
-            />
+            <WordLidForm opzegEmail={settings.opzegEmail} locale={locale} />
           </div>
         </div>
       </section>
