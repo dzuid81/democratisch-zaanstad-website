@@ -23,6 +23,7 @@ export const mockSiteInstellingen: SiteInstellingen = {
     x: "https://x.com/DZaanstad",
     linkedin: "https://nl.linkedin.com/company/democratisch-zaanstad",
     youtube: "https://www.youtube.com/@democratischzaanstad6564",
+    toonWhatsApp: false,
     whatsappKanaal: "https://whatsapp.com/channel/democratischzaanstad",
     whatsappNummer: "https://wa.me/31612345678",
   },
@@ -708,7 +709,7 @@ export const mockFaqItems: FaqItem[] = [
     _id: "faq-2",
     vraag: "Hoe kan ik een probleem of idee uit mijn wijk onder de aandacht brengen?",
     antwoord:
-      "Je kunt ons altijd bereiken via het contactformulier op deze pagina, per e-mail (info@democratischzaanstad.nl) of direct via WhatsApp. Daarnaast organiseren wij elke maand een laagdrempelig wijkspreekuur en komen onze raadsleden graag even langs om de situatie ter plekke te bekijken.",
+      "Je kunt ons altijd bereiken via het contactformulier op deze pagina of per e-mail (info@democratischzaanstad.nl). Daarnaast organiseren wij elke maand een laagdrempelig wijkspreekuur en komen onze raadsleden graag even langs om de situatie ter plekke te bekijken.",
     volgorde: 2,
   },
   {

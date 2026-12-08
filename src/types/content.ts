@@ -4,6 +4,7 @@ export interface SocialLinks {
   x?: string;
   linkedin?: string;
   youtube?: string;
+  toonWhatsApp?: boolean;
   whatsappKanaal?: string;
   whatsappNummer?: string;
 }

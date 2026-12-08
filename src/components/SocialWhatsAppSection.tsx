@@ -12,12 +12,17 @@ interface SocialWhatsAppSectionProps {
 
 export function SocialWhatsAppSection({ settings }: SocialWhatsAppSectionProps) {
   const m = useMessages();
+  const showWhatsApp = Boolean(settings.socials.toonWhatsApp);
 
   return (
     <div className="bg-white">
       {/* 1. Facebook-banner met luchtfoto Zaanstad + donkere overlay */}
       <section aria-labelledby="facebook-banner-kop" className="relative overflow-hidden">
-        <div className="relative mx-auto max-w-7xl px-4 pt-14 sm:px-6 lg:px-8">
+        <div
+          className={`relative mx-auto max-w-7xl px-4 pt-14 sm:px-6 lg:px-8 ${
+            showWhatsApp ? "" : "pb-14 sm:pb-16"
+          }`}
+        >
           <div className="relative overflow-hidden rounded-3xl bg-[#174734] shadow-xl">
             <Image
               src="/images/zaanstad-luchtfoto.jpg"
@@ -72,111 +77,113 @@ export function SocialWhatsAppSection({ settings }: SocialWhatsAppSectionProps) 
         </div>
       </section>
 
-      {/* 2. WhatsApp-sectie: 2-koloms indeling op witte achtergrond */}
-      <section
-        aria-labelledby="whatsapp-sectie-kop"
-        className="py-16 sm:py-22"
-      >
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-2 lg:gap-16">
-            {/* Linkerkolom */}
-            <div>
-              <h2
-                id="whatsapp-sectie-kop"
-                className="text-3xl font-extrabold tracking-tight text-[#174734] sm:text-4xl"
-              >
-                {m.social.whatsappHeading}
-              </h2>
-              <p className="mt-4 text-base leading-relaxed text-[#55615C] sm:text-lg">
-                {m.social.whatsappText}
-              </p>
+      {/* 2. WhatsApp-sectie: 2-koloms indeling op witte achtergrond (aan/uit via Sanity) */}
+      {showWhatsApp && (
+        <section
+          aria-labelledby="whatsapp-sectie-kop"
+          className="py-16 sm:py-22"
+        >
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-2 lg:gap-16">
+              {/* Linkerkolom */}
+              <div>
+                <h2
+                  id="whatsapp-sectie-kop"
+                  className="text-3xl font-extrabold tracking-tight text-[#174734] sm:text-4xl"
+                >
+                  {m.social.whatsappHeading}
+                </h2>
+                <p className="mt-4 text-base leading-relaxed text-[#55615C] sm:text-lg">
+                  {m.social.whatsappText}
+                </p>
 
-              <ul className="mt-6 space-y-3.5">
-                {m.social.whatsappBullets.map((bullet) => (
-                  <li key={bullet} className="flex items-start gap-3">
-                    <span
-                      className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#FE5000]/12 text-[#FE5000]"
-                      aria-hidden="true"
-                    >
-                      <Check className="h-4 w-4 stroke-[2.8]" />
-                    </span>
-                    <span className="text-base text-[#1A2420]">{bullet}</span>
-                  </li>
-                ))}
-              </ul>
+                <ul className="mt-6 space-y-3.5">
+                  {m.social.whatsappBullets.map((bullet) => (
+                    <li key={bullet} className="flex items-start gap-3">
+                      <span
+                        className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#FE5000]/12 text-[#FE5000]"
+                        aria-hidden="true"
+                      >
+                        <Check className="h-4 w-4 stroke-[2.8]" />
+                      </span>
+                      <span className="text-base text-[#1A2420]">{bullet}</span>
+                    </li>
+                  ))}
+                </ul>
 
-              <div className="mt-8 flex flex-wrap gap-3.5">
+                <div className="mt-8 flex flex-wrap gap-3.5">
+                  <a
+                    href={settings.socials.whatsappKanaal || "https://whatsapp.com"}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 rounded-xl bg-[#174734] px-6 py-3.5 text-sm font-bold text-white shadow-sm transition hover:bg-[#0F3325]"
+                  >
+                    <MessageCircle className="h-4 w-4" aria-hidden="true" />
+                    <span>{m.social.whatsappChannelCta}</span>
+                  </a>
+                  <a
+                    href={settings.socials.whatsappNummer || "https://wa.me/31612345678"}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 rounded-xl border-2 border-[#174734] bg-white px-6 py-3.5 text-sm font-bold text-[#174734] transition hover:bg-[#174734] hover:text-white"
+                  >
+                    <MessageCircle className="h-4 w-4" aria-hidden="true" />
+                    <span>{m.social.whatsappNumberCta}</span>
+                  </a>
+                </div>
+              </div>
+
+              {/* Rechterkolom: 2x2 fotocollage met een prominent groen WhatsApp-blok */}
+              <div className="grid grid-cols-2 gap-4">
+                <div className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-[#F6F3EE] shadow-xs">
+                  <Image
+                    src="/images/zaandam-centrum.jpg"
+                    alt={m.social.collageAlts[0]}
+                    fill
+                    sizes="(max-width: 1024px) 50vw, 280px"
+                    className="object-cover"
+                  />
+                </div>
+                <div className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-[#F6F3EE] shadow-xs">
+                  <Image
+                    src="/images/zaanstad-buurt.jpg"
+                    alt={m.social.collageAlts[1]}
+                    fill
+                    sizes="(max-width: 1024px) 50vw, 280px"
+                    className="object-cover"
+                  />
+                </div>
+                <div className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-[#F6F3EE] shadow-xs">
+                  <Image
+                    src="/images/zaanstad-groen.jpg"
+                    alt={m.social.collageAlts[2]}
+                    fill
+                    sizes="(max-width: 1024px) 50vw, 280px"
+                    className="object-cover"
+                  />
+                </div>
+                {/* Prominent groen WhatsApp-blok */}
                 <a
                   href={settings.socials.whatsappKanaal || "https://whatsapp.com"}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 rounded-xl bg-[#174734] px-6 py-3.5 text-sm font-bold text-white shadow-sm transition hover:bg-[#0F3325]"
+                  className="group flex aspect-[4/3] flex-col items-center justify-center rounded-2xl bg-[#174734] p-5 text-center text-white shadow-md transition hover:bg-[#0F3325]"
                 >
-                  <MessageCircle className="h-4 w-4" aria-hidden="true" />
-                  <span>{m.social.whatsappChannelCta}</span>
-                </a>
-                <a
-                  href={settings.socials.whatsappNummer || "https://wa.me/31612345678"}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 rounded-xl border-2 border-[#174734] bg-white px-6 py-3.5 text-sm font-bold text-[#174734] transition hover:bg-[#174734] hover:text-white"
-                >
-                  <MessageCircle className="h-4 w-4" aria-hidden="true" />
-                  <span>{m.social.whatsappNumberCta}</span>
+                  <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#25D366] text-white shadow-sm transition-transform duration-200 group-hover:scale-105">
+                    <MessageCircle className="h-8 w-8 fill-white/15" aria-hidden="true" />
+                  </div>
+                  <span className="mt-3 text-base font-extrabold tracking-tight text-white">
+                    {m.social.whatsappCardTitle}
+                  </span>
+                  <span className="mt-0.5 text-xs text-white/80">
+                    {m.social.whatsappCardSubtitle}
+                  </span>
                 </a>
               </div>
-            </div>
-
-            {/* Rechterkolom: 2x2 fotocollage met een prominent groen WhatsApp-blok */}
-            <div className="grid grid-cols-2 gap-4">
-              <div className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-[#F6F3EE] shadow-xs">
-                <Image
-                  src="/images/zaandam-centrum.jpg"
-                  alt={m.social.collageAlts[0]}
-                  fill
-                  sizes="(max-width: 1024px) 50vw, 280px"
-                  className="object-cover"
-                />
-              </div>
-              <div className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-[#F6F3EE] shadow-xs">
-                <Image
-                  src="/images/zaanstad-buurt.jpg"
-                  alt={m.social.collageAlts[1]}
-                  fill
-                  sizes="(max-width: 1024px) 50vw, 280px"
-                  className="object-cover"
-                />
-              </div>
-              <div className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-[#F6F3EE] shadow-xs">
-                <Image
-                  src="/images/zaanstad-groen.jpg"
-                  alt={m.social.collageAlts[2]}
-                  fill
-                  sizes="(max-width: 1024px) 50vw, 280px"
-                  className="object-cover"
-                />
-              </div>
-              {/* Prominent groen WhatsApp-blok */}
-              <a
-                href={settings.socials.whatsappKanaal || "https://whatsapp.com"}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group flex aspect-[4/3] flex-col items-center justify-center rounded-2xl bg-[#174734] p-5 text-center text-white shadow-md transition hover:bg-[#0F3325]"
-              >
-                <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#25D366] text-white shadow-sm transition-transform duration-200 group-hover:scale-105">
-                  <MessageCircle className="h-8 w-8 fill-white/15" aria-hidden="true" />
-                </div>
-                <span className="mt-3 text-base font-extrabold tracking-tight text-white">
-                  {m.social.whatsappCardTitle}
-                </span>
-                <span className="mt-0.5 text-xs text-white/80">
-                  {m.social.whatsappCardSubtitle}
-                </span>
-              </a>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
     </div>
   );
 }
