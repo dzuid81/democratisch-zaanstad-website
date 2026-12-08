@@ -120,29 +120,21 @@ export default async function WordLidPage({ params }: WordLidPageProps) {
               </blockquote>
             </div>
 
-            {/* Rechterkolom: grote afgeronde luchtfoto Zaanstad */}
+            {/* Rechterkolom: grote afgeronde foto van het iconische Zaanse gebouw in Zaandam */}
             <div className="lg:col-span-6">
               <div className="relative aspect-[4/5] w-full overflow-hidden rounded-3xl bg-[#F6F3EE] shadow-xl ring-1 ring-black/5 sm:aspect-[4/4]">
                 <Image
-                  src="/images/zaanstad-luchtfoto.jpg"
+                  src="/images/zaandam-inntel-hotel.webp"
                   alt={
                     locale === "en"
-                      ? "Aerial view of Zaanstad, the river Zaan and surrounding green polders"
-                      : "Luchtfoto van Zaanstad, de Zaan en de groene polders"
+                      ? "The iconic Zaanse building in the centre of Zaandam"
+                      : "Het iconische Zaanse gebouw in het centrum van Zaandam"
                   }
                   fill
                   priority
                   sizes="(max-width: 1024px) 100vw, 580px"
-                  className="object-cover"
+                  className="object-cover object-center"
                 />
-                <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#174734]/85 via-[#174734]/30 to-transparent p-7 text-white">
-                  <p className="text-sm font-bold tracking-wider text-[#FE5000] uppercase">
-                    {m.wordLidPage.photoBadge}
-                  </p>
-                  <p className="mt-1 text-xl font-extrabold text-white">
-                    {m.wordLidPage.photoCaption}
-                  </p>
-                </div>
               </div>
             </div>
           </div>
