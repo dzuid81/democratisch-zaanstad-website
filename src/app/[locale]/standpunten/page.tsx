@@ -234,15 +234,15 @@ export default async function StandpuntenPage({
             <div className="relative mx-auto w-full max-w-md pt-2 pb-4 lg:col-span-5 lg:max-w-none">
               <div className="relative ml-auto aspect-[16/10] w-[82%] overflow-hidden rounded-xl bg-white shadow-lg">
                 <Image
-                  src="/images/zaanstad-luchtfoto.jpg"
+                  src="/images/zaanse-gevels-zaandam.webp"
                   alt={
                     locale === "en"
-                      ? "Aerial view of Zaanstad and the river Zaan"
-                      : "Luchtfoto van Zaanstad en de rivier de Zaan"
+                      ? "Traditional green Zaanse facades in the centre of Zaandam"
+                      : "Karakteristieke groene Zaanse gevels in het centrum van Zaandam"
                   }
                   fill
                   sizes="(max-width: 1024px) 80vw, 400px"
-                  className="object-cover"
+                  className="object-cover object-top"
                 />
               </div>
               <div className="relative z-10 -mt-20 aspect-[4/3] w-[54%] overflow-hidden rounded-xl bg-white shadow-xl ring-2 ring-white/80">
