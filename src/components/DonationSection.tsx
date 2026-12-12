@@ -83,9 +83,11 @@ export function DonationSection() {
             >
               {m.donation.heading}
             </h2>
-            <p className="mt-4 text-base leading-relaxed text-[#55615C] sm:text-lg">
-              {m.donation.text}
-            </p>
+            <div className="mt-4 space-y-4 text-base leading-relaxed text-[#55615C] sm:text-lg">
+              {m.donation.text.split("\n\n").map((paragraph, idx) => (
+                <p key={idx}>{paragraph}</p>
+              ))}
+            </div>
 
             <ul className="mt-6 space-y-3.5">
               {m.donation.bullets.map((bullet) => (
