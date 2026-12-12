@@ -4,6 +4,7 @@ import { Mail, MapPin } from "lucide-react";
 import type { SiteInstellingen } from "@/types/content";
 import { localizePath, type Locale } from "@/i18n/config";
 import { getMessages } from "@/i18n/messages";
+import { CookieSettingsButton } from "./CookieBanner";
 
 interface FooterProps {
   settings: SiteInstellingen;
@@ -197,6 +198,7 @@ export function Footer({ settings, locale }: FooterProps) {
                 {link.label}
               </Link>
             ))}
+            <CookieSettingsButton label={m.footer.cookieSettings} />
           </nav>
         </div>
       </div>

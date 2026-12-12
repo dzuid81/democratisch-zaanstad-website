@@ -109,7 +109,16 @@
       "disclaimer": "Disclaimer",
       "privacyPolicy": "Privacy Policy",
       "cookiebeleid": "Cookiebeleid"
-    }
+    },
+    "cookieSettings": "Cookie-instellingen"
+  },
+  "cookieBanner": {
+    "ariaLabel": "Cookievoorkeuren",
+    "title": "Cookies op deze website",
+    "text": "Democratisch Zaanstad gebruikt noodzakelijke cookies om de website en formulieren goed te laten werken. Met jouw toestemming gebruiken we ook analytische cookies om de website te verbeteren.",
+    "policyLink": "Lees ons cookiebeleid",
+    "necessaryBtn": "Alleen noodzakelijk",
+    "acceptBtn": "Accepteren"
   },
   "nieuwsPage": {
     "metaTitle": "Nieuws",
