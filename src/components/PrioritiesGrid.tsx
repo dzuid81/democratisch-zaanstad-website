@@ -40,7 +40,7 @@ export function PrioritiesGrid({ standpunten }: PrioritiesGridProps) {
           {items.map((item) => (
             <div
               key={item._id}
-              className="group flex flex-col justify-between rounded-2xl border border-white/12 bg-white/[0.08] p-6 backdrop-blur-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-white/25 hover:bg-white/[0.14]"
+              className="group flex flex-col justify-between rounded-2xl border border-white/12 bg-white/[0.08] p-6 transition-all duration-200 hover:-translate-y-0.5 hover:border-white/25 hover:bg-white/[0.14]"
             >
               <div>
                 <h3 className="text-lg font-bold tracking-tight text-white">

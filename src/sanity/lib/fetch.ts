@@ -180,6 +180,17 @@ export const getSiteInstellingen = cache(async (
   }
 });
 
+function optimizeSanityImageUrl(
+  url: string | undefined | null,
+  width: number,
+  quality: number = 80
+): string | undefined {
+  if (!url) return undefined;
+  if (!url.includes("cdn.sanity.io/images/")) return url;
+  const separator = url.includes("?") ? "&" : "?";
+  return `${url}${separator}w=${width}&auto=format&q=${quality}&fit=max`;
+}
+
 export const getRecentNieuwsberichten = cache(async (
   locale: Locale = "nl",
   limit: number = 8
@@ -198,7 +209,9 @@ export const getRecentNieuwsberichten = cache(async (
     if (!data || data.length === 0) return fallback;
     return data.map((item) => ({
       ...item,
-      afbeelding: item.afbeelding || "/images/zaandam-centrum.jpg",
+      afbeelding:
+        optimizeSanityImageUrl(item.afbeelding, 800, 80) ||
+        "/images/zaandam-centrum.jpg",
       afbeeldingAlt: item.afbeeldingAlt || item.titel,
       inhoud: [],
     }));
@@ -230,7 +243,9 @@ export async function getNieuwsberichten(
     }
     return data.map((item) => ({
       ...item,
-      afbeelding: item.afbeelding || "/images/zaandam-centrum.jpg",
+      afbeelding:
+        optimizeSanityImageUrl(item.afbeelding, 800, 80) ||
+        "/images/zaandam-centrum.jpg",
       afbeeldingAlt: item.afbeeldingAlt || item.titel,
       inhoud: [],
     }));
@@ -453,7 +468,9 @@ export async function getNieuwsberichtBySlug(
     if (!item) return findMock();
     return {
       ...item,
-      afbeelding: item.afbeelding || "/images/zaandam-centrum.jpg",
+      afbeelding:
+        optimizeSanityImageUrl(item.afbeelding, 1400, 82) ||
+        "/images/zaandam-centrum.jpg",
       afbeeldingAlt: item.afbeeldingAlt || item.titel,
       inhoud: portableBlocksToParagraphs(item.portableInhoud),
     };
@@ -495,7 +512,7 @@ export const getStandpunten = cache(async (
   }
 });
 
-export async function getLeden(locale: Locale = "nl"): Promise<Lid[]> {
+export const getLeden = cache(async (locale: Locale = "nl"): Promise<Lid[]> => {
   const fallback = mockLeden.map((l) => ({
     ...l,
     isFallbackToDutch: locale === "en",
@@ -508,13 +525,14 @@ export async function getLeden(locale: Locale = "nl"): Promise<Lid[]> {
     if (!data || data.length === 0) return fallback;
     return data.map((item) => ({
       ...item,
-      portretfoto: item.portretfoto || "/images/lid-1.jpg",
+      portretfoto:
+        optimizeSanityImageUrl(item.portretfoto, 600, 82) || "/images/lid-1.jpg",
       biografie: portableBlocksToParagraphs(item.biografieBlocks),
     }));
   } catch {
     return fallback;
   }
-}
+});
 
 export async function getLidBySlug(
   slug: string,
@@ -532,7 +550,8 @@ export async function getLidBySlug(
     if (!item) return findMock();
     return {
       ...item,
-      portretfoto: item.portretfoto || "/images/lid-1.jpg",
+      portretfoto:
+        optimizeSanityImageUrl(item.portretfoto, 800, 82) || "/images/lid-1.jpg",
       biografie: portableBlocksToParagraphs(item.biografieBlocks),
     };
   } catch {
