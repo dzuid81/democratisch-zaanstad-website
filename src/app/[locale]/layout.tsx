@@ -2,6 +2,7 @@ import React from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Google_Sans, Google_Sans_Flex } from "next/font/google";
+import { CookieBanner } from "@/components/CookieBanner";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import {
@@ -139,6 +140,7 @@ export default async function LocaleRootLayout({
             </main>
             <Footer settings={settings} locale={locale} />
           </div>
+          <CookieBanner />
         </LocaleProvider>
       </body>
     </html>
